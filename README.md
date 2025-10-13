@@ -1,0 +1,84 @@
+# Fine-Tuning Small Vision Language Models with Synthetic Data
+
+## Overview
+This workshop teaches you how to fine-tune and deploy Small Vision Language Models (VLMs) using AWS, NVIDIA Omniverse & Voxel51 services. You'll learn how to generate synthetic training data, auto-label datasets, fine-tune models, and deploy them for Physical AI use cases.
+
+**Time to complete:** 4-5 hours  
+**Cost to complete:** $25-75 (varies by instance types used)
+
+## Prerequisites
+- AWS Account with admin access
+- Familiarity with Python
+- Basic understanding of machine learning concepts
+
+## Learning Objectives
+After completing this workshop, you will be able to:
+- Generate synthetic training data using NVIDIA Omniverse
+- Auto-label datasets using foundation models and Voxel51 FiftyOne
+- Fine-tune VLMs using Amazon SageMaker
+- Deploy models to production using SageMaker endpoints
+- Monitor and improve model performance over time
+
+## Architecture Overview
+The workshop follows a complete ML pipeline:
+1. **Data Generation** → NVIDIA Omniverse creates synthetic datasets
+2. **Data Labeling** → Foundation models auto-label via FiftyOne
+3. **Model Training** → SageMaker trains VLMs on prepared data
+4. **Deployment** → SageMaker endpoints serve the model
+5. **Monitoring** → CloudWatch and Model Monitor track performance
+
+## Workshop Modules
+
+### [Module 1: Environment Setup](modules/module-1-environment-setup.md) (30 minutes)
+- Configure AWS permissions
+- Launch SageMaker Studio
+- Set up development environment
+
+### [Module 2: Dataset Preparation](modules/module-2-dataset-preparation.md) (60 minutes)
+- Auto-label VQA with foundation models
+- Curate datasets with FiftyOne
+- Prepare training manifests
+
+### [Module 3: Synthetic Data Generation](modules/module-3-synthetic-data-generation.md) (45 minutes)
+- Install NVIDIA Omniverse
+- Create synthetic datasets
+- Export labeled data to FiftyOne
+
+### [Module 4: Model Training](modules/module-4-model-training.md) (60 minutes)
+- Select model architecture
+- Configure training jobs
+- Fine-tune on SageMaker
+
+### [Module 5: Model Deployment](modules/module-5-model-deployment.md) (45 minutes)
+- Create SageMaker endpoints
+- Configure auto-scaling
+- Test inference
+
+### [Module 6: Monitoring & Optimization](modules/module-6-monitoring-optimization.md) (30 minutes)
+- Set up Model Monitor
+- Configure alerts
+- Implement improvement pipeline
+
+## Code Examples
+All code examples are available in the [`code-examples/`](code-examples/) directory, organized by module.
+
+## Getting Started
+1. Start with [Module 1: Environment Setup](modules/module-1-environment-setup.md)
+2. Follow the modules in sequence
+3. Complete validation steps at the end of each module
+4. Review cleanup instructions to manage costs
+
+## Cost Management
+- Use spot instances where possible
+- Stop SageMaker Studio when not in use
+- Delete endpoints after testing
+- Review the cleanup section in each module
+
+## Support
+For questions or issues:
+- Review the troubleshooting section in each module
+- Check AWS documentation for service-specific issues
+- Join the AWS ML community forums
+
+## License
+MIT License - See [LICENSE](LICENSE) for details

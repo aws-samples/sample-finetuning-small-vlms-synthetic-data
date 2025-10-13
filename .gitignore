@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+env/
+.env.local
+
+# Jupyter
+.ipynb_checkpoints/
+
+# AWS
+.aws/
+*.pem
+
+# Data
+data/
+datasets/
+*.csv
+*.json
+*.jsonl
+
+# Models
+models/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary
+tmp/
+temp/
