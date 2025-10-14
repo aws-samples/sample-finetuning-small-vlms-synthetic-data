@@ -1,0 +1,24 @@
+{
+  "info": {
+    "description": "Sample VLM Test Dataset - Safety Classification",
+    "version": "1.0",
+    "year": 2024,
+    "contributor": "AWS Workshop",
+    "date_created": "2024-01-01"
+  },
+  "images": [
+    {"id": 18, "file_name": "test_001.jpg", "width": 640, "height": 480},
+    {"id": 19, "file_name": "test_002.jpg", "width": 640, "height": 480},
+    {"id": 20, "file_name": "test_003.jpg", "width": 640, "height": 480}
+  ],
+  "annotations": [
+    {"id": 18, "image_id": 18, "category_id": 0, "caption": "Break room with clear emergency procedures posted"},
+    {"id": 19, "image_id": 19, "category_id": 1, "caption": "Parking lot with construction equipment present"},
+    {"id": 20, "image_id": 20, "category_id": 2, "caption": "Gas leak with no warning signs or barriers"}
+  ],
+  "categories": [
+    {"id": 0, "name": "safe", "supercategory": "safety"},
+    {"id": 1, "name": "caution", "supercategory": "safety"},
+    {"id": 2, "name": "danger", "supercategory": "safety"}
+  ]
+}

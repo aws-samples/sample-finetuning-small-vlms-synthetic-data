@@ -2,16 +2,43 @@
 
 Get started with fine-tuning Small Vision Language Models in under 10 minutes!
 
-## Prerequisites
-- AWS Account with admin access
-- Python 3.9 or higher
-- Basic familiarity with AWS services
+## ⚠️ Before You Start
 
-## Step 1: Clone the Repository
+**Have you completed the prerequisites?**
+
+If this is your first time, start with:
+👉 **[BEFORE_YOU_BEGIN.md](BEFORE_YOU_BEGIN.md)** (30-45 minutes)
+
+This guide covers:
+- Creating AWS account
+- Installing AWS CLI
+- Getting AWS credentials
+- Requesting Bedrock access
+- Creating NGC account
+- Setting up billing alerts
+
+**If you've already done the above**, continue with this quick start guide.
+
+---
+
+## Prerequisites
+- ✅ AWS Account with admin access
+- ✅ AWS CLI installed and configured
+- ✅ Python 3.9 or higher installed
+- ✅ Bedrock access requested (takes 5 minutes)
+- ✅ Basic familiarity with AWS services
+
+**Need help?** See [BEFORE_YOU_BEGIN.md](BEFORE_YOU_BEGIN.md)
+
+## Step 1: Get the Repository
 
 ```bash
-git clone https://github.com/YOUR_ORG/finetuning-small-vlms-synthetic-data.git
+# If you have the repository URL, clone it:
+git clone <your-repository-url>
 cd finetuning-small-vlms-synthetic-data
+
+# Or if you already have it, navigate to the directory:
+cd path/to/finetuning-small-vlms-synthetic-data
 ```
 
 ## Step 2: Set Up AWS Credentials
@@ -74,9 +101,10 @@ Open the first module and begin your journey:
 
 ## Need Help?
 
-- 📚 Check the [troubleshooting sections](modules/) in each module
-- 💬 Open an [issue](https://github.com/YOUR_ORG/finetuning-small-vlms-synthetic-data/issues)
-- 📖 Review [AWS SageMaker documentation](https://docs.aws.amazon.com/sagemaker/)
+- 📚 Check the [troubleshooting guide](docs/TROUBLESHOOTING.md)
+- 📖 Review [FAQ](docs/FAQ.md) for common questions
+- 📖 Check [AWS SageMaker documentation](https://docs.aws.amazon.com/sagemaker/)
+- 💡 See [glossary](docs/GLOSSARY.md) for term definitions
 
 ## What's Next?
 

@@ -15,7 +15,8 @@ In this module, you'll learn how to use Voxel51 FiftyOne and foundation models t
 ## Prerequisites
 - Completed Module 1
 - FiftyOne installed
-- Access to foundation models via Hugging Face or SageMaker JumpStart
+- Access to Amazon Bedrock with Nova Pro model enabled
+- AWS credentials configured with Bedrock permissions
 
 ## Step 1: Load and Visualize Dataset
 
@@ -27,8 +28,12 @@ import boto3
 dataset = fo.Dataset("vlm_dataset")
 
 # Add real data (if available)
+# Get account ID
+sts = boto3.client('sts')
+account_id = sts.get_caller_identity()['Account']
+
 dataset.add_dir(
-    "s3://vlm-workshop-{ACCOUNT_ID}/real_data",
+    f"s3://vlm-workshop-{account_id}/real_data",
     dataset_type=fo.types.ImageDirectory,
     tags=["real"]
 )
@@ -37,51 +42,115 @@ dataset.add_dir(
 session = fo.launch_app(dataset)
 ```
 
-## Step 2: Configure Auto-Labeling Models
+## Step 2: Configure Auto-Labeling with Amazon Nova Pro
+
+We'll use Amazon Nova Pro, a multimodal foundation model from AWS, to automatically label images.
 
 ```python
-# Define your prompt
-prompt = "describe the danger level inside this image"
+import sys
+sys.path.append('code-examples')
+from module_2.auto_label_with_nova import NovaProLabeler
 
-# Get answer from Claude API
-answer = claude_api(dataset.first().filepath, prompt)
-claude_output_from_prompt = parse_answer(answer)
-
-# Add label to sample
-dataset.first()["auto-label"] = claude_output_from_prompt
-dataset.first().save()
-```
-
-## Step 3: Run Auto-Labeling
-
-```python
-# Function to process single image
-def auto_label_image(sample, prompt):
-    # VQA with foundation model
-    results = claude_api(sample.filepath, prompt)
-    claude_output_from_prompt = parse_answer(results)
-    sample["auto-label"] = claude_output_from_prompt
-    return sample
-
-# Process entire dataset
-with fo.ProgressBar() as pb:
-    for sample in pb(dataset):
-        sample = auto_label_image(sample, prompt)
-        sample.save()
-```
-
-## Step 4: Quality Control
-
-```python
-# Find low confidence predictions
-low_conf = dataset.match(
-    F("predictions.confidence") < 0.7
+# Initialize Nova Pro labeler
+labeler = NovaProLabeler(
+    region_name='us-east-1',
+    model_id='amazon.nova-pro-v1:0'
 )
-print(f"Found {len(low_conf)} samples with low confidence")
 
-# Create view for manual review
-review_view = low_conf.sort_by("predictions.confidence")
-session.view = review_view
+# Define your prompt
+prompt = "Analyze this image and describe the safety level. Is it safe, caution, or danger? Provide a brief explanation."
+
+# Test on a single image
+result = labeler.label_image(
+    image_path=dataset.first().filepath,
+    prompt=prompt
+)
+
+if result:
+    print(f"Label: {result['label']}")
+    print(f"Tokens used: {result['total_tokens']}")
+    
+    # Add label to sample
+    dataset.first()["nova_label"] = result['label']
+    dataset.first()["nova_tokens"] = result['total_tokens']
+    dataset.first().save()
+```
+
+## Step 3: Run Auto-Labeling on Entire Dataset
+
+```python
+import sys
+sys.path.append('code-examples')
+from module_2.auto_label_with_nova import auto_label_dataset
+
+# Auto-label the entire dataset
+dataset = auto_label_dataset(
+    dataset_name="vlm_dataset",
+    prompt="Analyze this image and describe the safety level. Is it safe, caution, or danger?",
+    region_name='us-east-1',
+    max_samples=None,  # Set to a number for testing, None for all
+    skip_existing=True  # Skip already labeled images
+)
+
+# The function will:
+# 1. Process each image with Nova Pro
+# 2. Add labels to the dataset as 'nova_label' field
+# 3. Track costs and token usage
+# 4. Show progress bar
+# 5. Display summary statistics
+```
+
+**Alternative: Use the command-line script:**
+
+```bash
+python code-examples/module-2/auto_label_dataset.py \
+    --dataset vlm_dataset \
+    --prompt "Analyze this image and describe the safety level" \
+    --region us-east-1
+```
+
+## Step 4: Review and Convert Labels
+
+Nova Pro returns text descriptions. Convert them to categorical labels for training:
+
+```python
+import sys
+sys.path.append('code-examples')
+from module_2.auto_label_with_nova import create_training_labels
+
+# Define label mapping
+label_mapping = {
+    'safe': 0,
+    'caution': 1,
+    'danger': 2
+}
+
+# Convert text labels to categories
+dataset = create_training_labels(
+    dataset=dataset,
+    label_mapping=label_mapping,
+    source_field="nova_label",
+    target_field="ground_truth"
+)
+
+# Review labels in FiftyOne
+session = fo.launch_app(dataset)
+
+# Check label distribution
+print("\nLabel Distribution:")
+print(dataset.count_values("ground_truth.label"))
+```
+
+**Manual review:**
+
+```python
+# Filter by specific labels for review
+safe_samples = dataset.match(fo.ViewField("ground_truth.label") == "0")
+caution_samples = dataset.match(fo.ViewField("ground_truth.label") == "1")
+danger_samples = dataset.match(fo.ViewField("ground_truth.label") == "2")
+
+# Review in FiftyOne app
+session.view = danger_samples  # Review danger labels first
 ```
 
 ## Validation
@@ -89,25 +158,61 @@ session.view = review_view
 Verify your dataset is properly labeled:
 
 ```python
-# Check label distribution
-print(dataset.count_values("auto-label"))
+# Check label distribution (raw Nova Pro labels)
+print(dataset.count_values("nova_label"))
+
+# Check converted categorical labels
+print(dataset.count_values("ground_truth.label"))
 
 # View sample with labels
 sample = dataset.first()
 print(f"Image: {sample.filepath}")
-print(f"Label: {sample['auto-label']}")
+print(f"Nova Label: {sample['nova_label']}")
+print(f"Ground Truth: {sample['ground_truth'].label}")
 ```
+
+## Cost Tracking
+
+Monitor your Nova Pro usage:
+
+```python
+# Get cost estimate from labeler
+cost_info = labeler.get_cost_estimate()
+
+print(f"Total requests: {cost_info['total_requests']}")
+print(f"Estimated cost: ${cost_info['estimated_cost_usd']:.4f}")
+print(f"Cost per image: ${cost_info['estimated_cost_usd']/cost_info['total_requests']:.4f}")
+```
+
+**Typical costs:**
+- ~$0.001-0.003 per image
+- 1,000 images: ~$1-3
+- 10,000 images: ~$10-30
 
 ## Troubleshooting
 
-**Issue:** Foundation model API errors
-- **Solution:** Check API credentials and rate limits
+**Issue:** "ModelNotReadyException" or "AccessDeniedException"
+- **Solution:** Ensure you have access to Amazon Bedrock and Nova Pro in your region
+- Go to AWS Bedrock console and request model access
+- Nova Pro is available in us-east-1, us-west-2, and other regions
+
+**Issue:** Rate limiting (ThrottlingException)
+- **Solution:** The script automatically retries with exponential backoff
+- For large datasets, consider processing in batches
+- Request quota increase if needed
 
 **Issue:** FiftyOne visualization not loading
 - **Solution:** Ensure port 5151 is accessible
+- Try: `fo.launch_app(dataset, remote=True)` for remote access
 
 **Issue:** Low labeling quality
-- **Solution:** Refine your prompts and consider using multiple models
+- **Solution:** Refine your prompts with more specific instructions
+- Example: "Analyze this warehouse image. Classify as: SAFE (no hazards), CAUTION (minor hazards with warnings), or DANGER (immediate hazards). Explain your reasoning."
+
+**Issue:** Unexpected costs
+- **Solution:** Test with `max_samples=10` first
+- Monitor costs in AWS Cost Explorer
+- Set up billing alarms
 
 ## Next Steps
 

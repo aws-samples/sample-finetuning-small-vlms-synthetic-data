@@ -1,61 +1,93 @@
 """
 Module 2: Dataset Preparation - Auto-labeling Script
+
+This is a simplified wrapper around the Nova Pro labeler.
+For full functionality, see auto_label_with_nova.py
 """
 
 import fiftyone as fo
-from tqdm import tqdm
+from auto_label_with_nova import NovaProLabeler
+import logging
 
-def auto_label_image(sample, prompt, api_function):
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+def auto_label_image(sample, prompt, labeler):
     """
-    Auto-label a single image using a foundation model.
+    Auto-label a single image using Amazon Nova Pro.
     
     Args:
         sample: FiftyOne sample
         prompt: VQA prompt
-        api_function: Function to call foundation model API
+        labeler: NovaProLabeler instance
     
     Returns:
         Updated sample with auto-label
     """
-    # Call foundation model API
-    results = api_function(sample.filepath, prompt)
+    # Call Nova Pro API
+    result = labeler.label_image(sample.filepath, prompt)
     
-    # Parse and add label
-    sample["auto-label"] = results
+    if result:
+        sample["auto-label"] = result['label']
+        sample["auto-label-confidence"] = result['confidence']
+        sample["auto-label-tokens"] = result['total_tokens']
     
     return sample
 
-def process_dataset(dataset_name, prompt, api_function):
+
+def process_dataset(dataset_name, prompt, region_name='us-east-1'):
     """
-    Process entire dataset with auto-labeling.
+    Process entire dataset with auto-labeling using Amazon Nova Pro.
     
     Args:
         dataset_name: Name of FiftyOne dataset
         prompt: VQA prompt for labeling
-        api_function: Function to call foundation model API
+        region_name: AWS region for Bedrock
     """
     # Load dataset
     dataset = fo.load_dataset(dataset_name)
     
-    print(f"Processing {len(dataset)} samples...")
+    logger.info(f"Processing {len(dataset)} samples with Amazon Nova Pro...")
+    
+    # Initialize Nova Pro labeler
+    labeler = NovaProLabeler(region_name=region_name)
     
     # Process with progress bar
-    with fo.ProgressBar() as pb:
-        for sample in pb(dataset):
-            sample = auto_label_image(sample, prompt, api_function)
-            sample.save()
+    successful = 0
+    failed = 0
     
-    print(f"✓ Completed auto-labeling for {len(dataset)} samples")
+    for sample in dataset:
+        sample = auto_label_image(sample, prompt, labeler)
+        if "auto-label" in sample:
+            successful += 1
+        else:
+            failed += 1
+        sample.save()
+    
+    logger.info(f"✓ Completed auto-labeling")
+    logger.info(f"  Successful: {successful}")
+    logger.info(f"  Failed: {failed}")
     
     # Show label distribution
-    print("\nLabel Distribution:")
-    print(dataset.count_values("auto-label"))
+    logger.info("\nLabel Distribution:")
+    label_counts = dataset.count_values("auto-label")
+    for label, count in label_counts.items():
+        logger.info(f"  {label}: {count}")
+    
+    # Show cost estimate
+    cost_info = labeler.get_cost_estimate()
+    logger.info(f"\nEstimated cost: ${cost_info['estimated_cost_usd']:.4f}")
     
     return dataset
+
 
 def quality_control(dataset, confidence_threshold=0.7):
     """
     Identify low-confidence predictions for manual review.
+    
+    Note: Nova Pro doesn't provide confidence scores, so this
+    function is included for compatibility but may not be useful.
     
     Args:
         dataset: FiftyOne dataset
@@ -64,21 +96,34 @@ def quality_control(dataset, confidence_threshold=0.7):
     Returns:
         View of low-confidence samples
     """
-    low_conf = dataset.match(
-        fo.ViewField("predictions.confidence") < confidence_threshold
-    )
-    
-    print(f"\nFound {len(low_conf)} samples with confidence < {confidence_threshold}")
-    
-    return low_conf.sort_by("predictions.confidence")
+    try:
+        low_conf = dataset.match(
+            fo.ViewField("auto-label-confidence") < confidence_threshold
+        )
+        logger.info(f"\nFound {len(low_conf)} samples with confidence < {confidence_threshold}")
+        return low_conf.sort_by("auto-label-confidence")
+    except:
+        logger.warning("Confidence scores not available for this dataset")
+        return dataset.limit(0)
+
 
 if __name__ == "__main__":
-    # Example usage
-    prompt = "describe the danger level inside this image"
+    import argparse
     
-    # Note: Replace with your actual API function
-    def mock_api(filepath, prompt):
-        return "safe"  # Placeholder
+    parser = argparse.ArgumentParser(description='Auto-label dataset with Nova Pro')
+    parser.add_argument('--dataset', type=str, required=True, help='FiftyOne dataset name')
+    parser.add_argument('--prompt', type=str, 
+                       default='Analyze this image and describe the safety level. Is it safe, caution, or danger?',
+                       help='Prompt for Nova Pro')
+    parser.add_argument('--region', type=str, default='us-east-1', help='AWS region')
     
-    dataset = process_dataset("vlm_dataset", prompt, mock_api)
+    args = parser.parse_args()
+    
+    # Process dataset
+    dataset = process_dataset(args.dataset, args.prompt, args.region)
+    
+    # Optional: Review low confidence samples
     review_view = quality_control(dataset)
+    
+    logger.info("\n✓ Auto-labeling complete!")
+    logger.info(f"Launch FiftyOne to review: fo.launch_app(dataset=fo.load_dataset('{args.dataset}'))")

@@ -1,0 +1,24 @@
+{
+  "info": {
+    "description": "Sample VLM Validation Dataset - Safety Classification",
+    "version": "1.0",
+    "year": 2024,
+    "contributor": "AWS Workshop",
+    "date_created": "2024-01-01"
+  },
+  "images": [
+    {"id": 15, "file_name": "val_001.jpg", "width": 640, "height": 480},
+    {"id": 16, "file_name": "val_002.jpg", "width": 640, "height": 480},
+    {"id": 17, "file_name": "val_003.jpg", "width": 640, "height": 480}
+  ],
+  "annotations": [
+    {"id": 15, "image_id": 15, "category_id": 0, "caption": "Organized workspace with proper ergonomic setup"},
+    {"id": 16, "image_id": 16, "category_id": 1, "caption": "Stairwell with wet cleaning in progress"},
+    {"id": 17, "image_id": 17, "category_id": 2, "caption": "Unsecured ladder near electrical panel"}
+  ],
+  "categories": [
+    {"id": 0, "name": "safe", "supercategory": "safety"},
+    {"id": 1, "name": "caution", "supercategory": "safety"},
+    {"id": 2, "name": "danger", "supercategory": "safety"}
+  ]
+}

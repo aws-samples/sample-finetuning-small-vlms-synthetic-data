@@ -63,8 +63,20 @@ The workshop follows a complete ML pipeline:
 All code examples are available in the [`code-examples/`](code-examples/) directory, organized by module.
 
 ## Getting Started
-1. Start with [Module 1: Environment Setup](modules/module-1-environment-setup.md)
-2. Follow the modules in sequence
+
+### 🚀 Quick Path:
+1. **[Before You Begin](BEFORE_YOU_BEGIN.md)** ⭐ Start here! (30-45 min)
+2. **[Quick Start Guide](QUICKSTART.md)** - Get running in 10 minutes
+3. **[Module 1: Environment Setup](modules/module-1-environment-setup.md)** - Begin the workshop
+
+### 📚 Helpful Resources:
+- **[Console Quick Links](CONSOLE_LINKS.md)** - Bookmark this! All AWS console links
+- **[Emergency Cleanup](EMERGENCY_CLEANUP.md)** - Stop all resources immediately
+- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** - Common issues and solutions
+
+### 📋 Workshop Flow:
+1. Complete prerequisites in "Before You Begin"
+2. Follow modules 1-6 in sequence
 3. Complete validation steps at the end of each module
 4. Review cleanup instructions to manage costs
 
@@ -76,9 +88,12 @@ All code examples are available in the [`code-examples/`](code-examples/) direct
 
 ## Support
 For questions or issues:
+- 📚 [Troubleshooting Guide](docs/TROUBLESHOOTING.md) - Common issues and solutions
+- 📖 [FAQ](docs/FAQ.md) - Frequently asked questions
+- 💡 [Glossary](docs/GLOSSARY.md) - Terms and definitions
+- 🔧 [Code Examples README](code-examples/README.md) - How to use the code
 - Review the troubleshooting section in each module
 - Check AWS documentation for service-specific issues
-- Join the AWS ML community forums
 
 ## License
 MIT License - See [LICENSE](LICENSE) for details

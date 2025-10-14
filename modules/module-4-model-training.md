@@ -53,9 +53,12 @@ with open("manifest.jsonl", "w") as f:
 
 # Upload to S3
 s3 = boto3.client("s3")
+sts = boto3.client('sts')
+account_id = sts.get_caller_identity()['Account']
+
 s3.upload_file(
     "manifest.jsonl",
-    "vlm-workshop-{ACCOUNT_ID}",
+    f"vlm-workshop-{account_id}",
     "training/manifest.jsonl"
 )
 ```
@@ -68,17 +71,22 @@ train = dataset.take(percent=70, seed=42)
 val = dataset.take(percent=15, seed=42)
 test = dataset.take(percent=15, seed=42)
 
+# Get account ID for S3 paths
+import boto3
+sts = boto3.client('sts')
+account_id = sts.get_caller_identity()['Account']
+
 # Export splits
 train.export(
-    export_dir="s3://vlm-workshop-{ACCOUNT_ID}/training/train",
+    export_dir=f"s3://vlm-workshop-{account_id}/training/train",
     dataset_type=fo.types.COCODetectionDataset
 )
 val.export(
-    export_dir="s3://vlm-workshop-{ACCOUNT_ID}/training/val",
+    export_dir=f"s3://vlm-workshop-{account_id}/training/val",
     dataset_type=fo.types.COCODetectionDataset
 )
 test.export(
-    export_dir="s3://vlm-workshop-{ACCOUNT_ID}/training/test",
+    export_dir=f"s3://vlm-workshop-{account_id}/training/test",
     dataset_type=fo.types.COCODetectionDataset
 )
 ```
@@ -117,6 +125,16 @@ class VLModel(pl.LightningModule):
 ```python
 import sagemaker
 from sagemaker.pytorch import PyTorch
+from sagemaker import get_execution_role
+
+# Get execution role (when running in SageMaker Studio)
+try:
+    role = get_execution_role()
+except:
+    # If running locally, specify your role ARN
+    role = "arn:aws:iam::YOUR_ACCOUNT_ID:role/SageMaker-VLM-Workshop-Role"
+
+print(f"Using IAM role: {role}")
 
 # Define hyperparameters
 hyperparameters = {
@@ -125,7 +143,7 @@ hyperparameters = {
     "eval_batch_size": 64,
     "learning_rate": 2e-5,
     "warmup_steps": 500,
-    "model_name": "Nova-micro"
+    "model_name": "google/vit-base-patch16-224"  # Hugging Face model
 }
 
 # Create estimator
@@ -148,10 +166,15 @@ estimator = PyTorch(
 ## Step 5: Launch Training
 
 ```python
+# Get account ID
+import boto3
+sts = boto3.client('sts')
+account_id = sts.get_caller_identity()['Account']
+
 # Start training
 estimator.fit({
-    "train": "s3://vlm-workshop-{ACCOUNT_ID}/training/train",
-    "val": "s3://vlm-workshop-{ACCOUNT_ID}/training/val"
+    "train": f"s3://vlm-workshop-{account_id}/training/train",
+    "val": f"s3://vlm-workshop-{account_id}/training/val"
 })
 ```
 
@@ -178,8 +201,8 @@ tuner = HyperparameterTuner(
 
 # Launch tuning
 tuner.fit({
-    "train": "s3://vlm-workshop-{ACCOUNT_ID}/training/train",
-    "val": "s3://vlm-workshop-{ACCOUNT_ID}/training/val"
+    "train": f"s3://vlm-workshop-{account_id}/training/train",
+    "val": f"s3://vlm-workshop-{account_id}/training/val"
 })
 ```
 
@@ -216,7 +239,7 @@ print(dataset.count_values("predictions.label"))
 
 # Evaluate on test set
 test_metrics = estimator.evaluate(
-    test_data="s3://vlm-workshop-{ACCOUNT_ID}/training/test"
+    test_data=f"s3://vlm-workshop-{account_id}/training/test"
 )
 print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
 ```
@@ -228,7 +251,9 @@ print(f"Test Accuracy: {test_metrics['accuracy']:.4f}")
 estimator.latest_training_job.stop()
 
 # Optional: Delete training data
-aws s3 rm s3://vlm-workshop-{ACCOUNT_ID}/training --recursive
+# Get your account ID first:
+# ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+aws s3 rm s3://vlm-workshop-${ACCOUNT_ID}/training --recursive
 ```
 
 ## Troubleshooting

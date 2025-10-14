@@ -1,0 +1,23 @@
+{
+  "Rules": [
+    {
+      "Id": "DeleteOldTrainingData",
+      "Status": "Enabled",
+      "Prefix": "training/",
+      "Expiration": {
+        "Days": 30
+      }
+    },
+    {
+      "Id": "TransitionToIA",
+      "Status": "Enabled",
+      "Prefix": "models/",
+      "Transitions": [
+        {
+          "Days": 7,
+          "StorageClass": "STANDARD_IA"
+        }
+      ]
+    }
+  ]
+}

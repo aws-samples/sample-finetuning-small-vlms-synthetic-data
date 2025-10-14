@@ -23,6 +23,13 @@ datasets/
 *.json
 *.jsonl
 
+# Exception: Allow sample data and config files
+!sample-data/**/*.json
+!sample-data/**/*.csv
+!scripts/*.json
+!config/*.json
+!.github/**/*.json
+
 # Models
 models/
 checkpoints/

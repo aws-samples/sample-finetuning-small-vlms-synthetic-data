@@ -1,0 +1,46 @@
+{
+  "info": {
+    "description": "Sample VLM Training Dataset - Safety Classification",
+    "version": "1.0",
+    "year": 2024,
+    "contributor": "AWS Workshop",
+    "date_created": "2024-01-01"
+  },
+  "images": [
+    {"id": 1, "file_name": "train_001.jpg", "width": 640, "height": 480},
+    {"id": 2, "file_name": "train_002.jpg", "width": 640, "height": 480},
+    {"id": 3, "file_name": "train_003.jpg", "width": 640, "height": 480},
+    {"id": 4, "file_name": "train_004.jpg", "width": 640, "height": 480},
+    {"id": 5, "file_name": "train_005.jpg", "width": 640, "height": 480},
+    {"id": 6, "file_name": "train_006.jpg", "width": 640, "height": 480},
+    {"id": 7, "file_name": "train_007.jpg", "width": 640, "height": 480},
+    {"id": 8, "file_name": "train_008.jpg", "width": 640, "height": 480},
+    {"id": 9, "file_name": "train_009.jpg", "width": 640, "height": 480},
+    {"id": 10, "file_name": "train_010.jpg", "width": 640, "height": 480},
+    {"id": 11, "file_name": "train_011.jpg", "width": 640, "height": 480},
+    {"id": 12, "file_name": "train_012.jpg", "width": 640, "height": 480},
+    {"id": 13, "file_name": "train_013.jpg", "width": 640, "height": 480},
+    {"id": 14, "file_name": "train_014.jpg", "width": 640, "height": 480}
+  ],
+  "annotations": [
+    {"id": 1, "image_id": 1, "category_id": 0, "caption": "Well-lit warehouse with organized shelving and clear pathways"},
+    {"id": 2, "image_id": 2, "category_id": 0, "caption": "Clean factory floor with proper safety markings"},
+    {"id": 3, "image_id": 3, "category_id": 1, "caption": "Wet floor with caution sign present"},
+    {"id": 4, "image_id": 4, "category_id": 0, "caption": "Office space with emergency exits clearly marked"},
+    {"id": 5, "image_id": 5, "category_id": 1, "caption": "Construction area with barriers but workers nearby"},
+    {"id": 6, "image_id": 6, "category_id": 2, "caption": "Exposed electrical wiring without proper covering"},
+    {"id": 7, "image_id": 7, "category_id": 0, "caption": "Laboratory with proper ventilation and safety equipment"},
+    {"id": 8, "image_id": 8, "category_id": 1, "caption": "Forklift operating in narrow aisle"},
+    {"id": 9, "image_id": 9, "category_id": 0, "caption": "Storage room with fire extinguisher accessible"},
+    {"id": 10, "image_id": 10, "category_id": 2, "caption": "Chemical spill without containment"},
+    {"id": 11, "image_id": 11, "category_id": 1, "caption": "Loading dock with active operations"},
+    {"id": 12, "image_id": 12, "category_id": 0, "caption": "Conference room with proper lighting and exits"},
+    {"id": 13, "image_id": 13, "category_id": 2, "caption": "Blocked fire exit with stacked boxes"},
+    {"id": 14, "image_id": 14, "category_id": 1, "caption": "Maintenance work in progress with warning signs"}
+  ],
+  "categories": [
+    {"id": 0, "name": "safe", "supercategory": "safety"},
+    {"id": 1, "name": "caution", "supercategory": "safety"},
+    {"id": 2, "name": "danger", "supercategory": "safety"}
+  ]
+}

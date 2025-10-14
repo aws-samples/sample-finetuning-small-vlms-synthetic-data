@@ -172,8 +172,9 @@ See Module 5 for deployment options.
 ## Still Have Questions?
 
 If your question isn't answered here:
-1. Check the module-specific troubleshooting sections
-2. Search existing [GitHub Issues](https://github.com/YOUR_ORG/finetuning-small-vlms-synthetic-data/issues)
-3. Open a new issue with the "question" label
+1. Check the [troubleshooting guide](TROUBLESHOOTING.md)
+2. Review the [glossary](GLOSSARY.md) for term definitions
+3. Check module-specific troubleshooting sections
+4. Review the [implementation notes](IMPLEMENTATION_NOTES.md)
 
 We're here to help! 🚀
