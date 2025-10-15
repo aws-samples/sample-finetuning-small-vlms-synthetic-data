@@ -291,7 +291,7 @@ A hands-on learning experience where participants build something while learning
 
 - [AWS Glossary](https://docs.aws.amazon.com/general/latest/gr/glos-chap.html)
 - [Machine Learning Glossary](https://developers.google.com/machine-learning/glossary)
-- [Computer Vision Glossary](https://www.fritz.ai/computer-vision-glossary/)
+- [Computer Vision Glossary](https://www.v7labs.com/blog/computer-vision-glossary)
 
 ---
 

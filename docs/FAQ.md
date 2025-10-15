@@ -154,7 +154,7 @@ See Module 5 for deployment options.
 - Stack Overflow (tag: amazon-sagemaker)
 
 ### Q: Can I contribute to this workshop?
-**A:** Absolutely! See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
+**A:** Absolutely! See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for guidelines.
 
 ### Q: Are there similar workshops or resources?
 **A:** Check out:
@@ -175,6 +175,6 @@ If your question isn't answered here:
 1. Check the [troubleshooting guide](TROUBLESHOOTING.md)
 2. Review the [glossary](GLOSSARY.md) for term definitions
 3. Check module-specific troubleshooting sections
-4. Review the [implementation notes](IMPLEMENTATION_NOTES.md)
+4. Review the [implementation notes](docs/IMPLEMENTATION_NOTES.md)
 
 We're here to help! 🚀
