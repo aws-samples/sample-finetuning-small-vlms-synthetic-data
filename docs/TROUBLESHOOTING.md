@@ -411,7 +411,7 @@ logging.basicConfig(level=logging.DEBUG)
 
 5. **Review documentation:**
    - `docs/FAQ.md` - Frequently asked questions
-   - `docs/IMPLEMENTATION_NOTES.md` - Implementation details
+   - `docs/GLOSSARY.md` - Term definitions
    - Module-specific docs in `modules/`
 
 6. **Open an issue:**

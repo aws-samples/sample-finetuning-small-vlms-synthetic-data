@@ -153,7 +153,7 @@
 - 🔗 [Omniverse Home](https://www.nvidia.com/en-us/omniverse/)
 - 🔗 [Omniverse Documentation](https://docs.omniverse.nvidia.com/)
 - 🔗 [Replicator Documentation](https://docs.omniverse.nvidia.com/extensions/latest/ext_replicator.html)
-- 🔗 [Isaac Sim Documentation](https://docs.omniverse.nvidia.com/isaacsim/latest/user_manual/index.html)
+- 🔗 [Isaac Sim Documentation](https://docs.omniverse.nvidia.com/isaacsim/latest/)
 
 ---
 

@@ -8,7 +8,7 @@ Thank you for your interest in contributing to this workshop! We welcome contrib
 
 If you find a bug, typo, or have a suggestion:
 
-1. Check if the issue already exists in the [Issues](../../issues) section
+1. Check if the issue already exists in the [Issues](https://github.com/derickgt/finetuning-small-vlms-synthetic-data/issues) section
 2. If not, create a new issue with:
    - Clear description of the problem or suggestion
    - Steps to reproduce (for bugs)
@@ -186,8 +186,8 @@ Before submitting:
 If you have questions about contributing:
 
 1. Check the [FAQ](docs/FAQ.md)
-2. Review existing [Issues](../../issues)
-3. Create a new discussion in [Discussions](../../discussions)
+2. Review existing [Issues](https://github.com/derickgt/finetuning-small-vlms-synthetic-data/issues)
+3. Create a new discussion in [Discussions](https://github.com/derickgt/finetuning-small-vlms-synthetic-data/discussions)
 
 ## License
 
