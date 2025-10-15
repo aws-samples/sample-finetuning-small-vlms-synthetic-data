@@ -175,6 +175,6 @@ If your question isn't answered here:
 1. Check the [troubleshooting guide](TROUBLESHOOTING.md)
 2. Review the [glossary](GLOSSARY.md) for term definitions
 3. Check module-specific troubleshooting sections
-4. Open an issue on [GitHub](https://github.com/derickgt/finetuning-small-vlms-synthetic-data/issues)
+4. Contact the repository maintainers
 
 We're here to help! 🚀
