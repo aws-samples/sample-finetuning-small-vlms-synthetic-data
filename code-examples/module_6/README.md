@@ -4,7 +4,51 @@ This directory contains reusable scripts for setting up monitoring and alerting 
 
 ## Files
 
-### 1. `setup_monitoring.py`
+### Pipeline Scripts
+
+#### 1. `create_retraining_pipeline.py` ⭐ NEW
+Creates a complete SageMaker Pipeline for automated model retraining.
+
+**Usage:**
+```bash
+python code-examples/module_6/create_retraining_pipeline.py \
+    --role-arn arn:aws:iam::123456789012:role/SageMakerRole \
+    --bucket my-bucket \
+    --accuracy-threshold 0.85 \
+    --create \
+    --start
+```
+
+**Features:**
+- Data processing step (converts captured data to training format)
+- Training step (retrains model on new data)
+- Evaluation step (measures model performance)
+- Conditional registration (only registers if accuracy >= threshold)
+- Parameterized for flexibility
+
+#### 2. `process_captured_data.py`
+Helper script for pipeline: processes captured inference data into training format.
+
+**Features:**
+- Parses Model Monitor captured data
+- Creates train/val split
+- Generates COCO-format annotations
+- Used automatically by retraining pipeline
+
+#### 3. `evaluate_model.py`
+Helper script for pipeline: evaluates model and generates metrics.
+
+**Features:**
+- Extracts model artifacts
+- Runs evaluation on test data
+- Generates metrics in SageMaker format
+- Used for conditional model registration
+
+---
+
+### Monitoring Scripts
+
+### 4. `setup_monitoring.py`
 Sets up SageMaker Model Monitor with data capture and baseline creation.
 
 **Usage:**
@@ -24,7 +68,7 @@ python code-examples/module_6/setup_monitoring.py \
 
 ---
 
-### 2. `setup_alarms.py`
+### 5. `setup_alarms.py`
 Creates CloudWatch alarms and SNS notifications for model monitoring.
 
 **Usage:**
@@ -53,7 +97,7 @@ python code-examples/module_6/setup_alarms.py \
 
 ---
 
-### 3. `publish_metrics.py`
+### 6. `publish_metrics.py`
 Publishes custom metrics to CloudWatch for alarm triggers.
 
 **Usage:**
@@ -91,20 +135,22 @@ python code-examples/module_6/publish_metrics.py \
 
 ## Complete Workflow
 
-### Step 1: Deploy Endpoint (Module 5)
+### Monitoring Workflow
+
+#### Step 1: Deploy Endpoint (Module 5)
 ```bash
 # Ensure endpoint is deployed with data capture enabled
 # See Module 5 code examples
 ```
 
-### Step 2: Set Up Monitoring
+#### Step 2: Set Up Monitoring
 ```bash
 python code-examples/module_6/setup_monitoring.py \
     --endpoint-name my-vlm-endpoint \
     --role-arn arn:aws:iam::123456789012:role/SageMakerRole
 ```
 
-### Step 3: Configure Alarms
+#### Step 3: Configure Alarms
 ```bash
 python code-examples/module_6/setup_alarms.py \
     --endpoint-name my-vlm-endpoint \
@@ -112,7 +158,7 @@ python code-examples/module_6/setup_alarms.py \
     --email team@example.com
 ```
 
-### Step 4: Publish Metrics
+#### Step 4: Publish Metrics
 ```bash
 # After running inference tests
 python code-examples/module_6/publish_metrics.py \
@@ -122,13 +168,40 @@ python code-examples/module_6/publish_metrics.py \
     --errors 5
 ```
 
-### Step 5: Test Alarms (Optional)
+#### Step 5: Test Alarms (Optional)
 ```bash
 # Simulate metrics to test alarm configuration
 python code-examples/module_6/publish_metrics.py \
     --endpoint-name my-vlm-endpoint \
     --simulate \
     --duration 300
+```
+
+---
+
+### Retraining Pipeline Workflow
+
+#### Step 1: Create Pipeline
+```bash
+python code-examples/module_6/create_retraining_pipeline.py \
+    --role-arn arn:aws:iam::123456789012:role/SageMakerRole \
+    --bucket my-bucket \
+    --accuracy-threshold 0.85 \
+    --create
+```
+
+#### Step 2: Start Pipeline Execution
+```bash
+python code-examples/module_6/create_retraining_pipeline.py \
+    --role-arn arn:aws:iam::123456789012:role/SageMakerRole \
+    --bucket my-bucket \
+    --start
+```
+
+#### Step 3: Monitor Execution
+View pipeline execution in SageMaker console:
+```
+https://console.aws.amazon.com/sagemaker/home#/pipelines
 ```
 
 ---

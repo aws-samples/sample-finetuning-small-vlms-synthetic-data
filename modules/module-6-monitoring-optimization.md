@@ -177,40 +177,250 @@ print("✓ Billing alarm created")
 ```python
 from sagemaker.workflow.pipeline import Pipeline
 from sagemaker.workflow.steps import ProcessingStep, TrainingStep
+from sagemaker.workflow.parameters import ParameterString
+from sagemaker.processing import ScriptProcessor
+from sagemaker.pytorch import PyTorch
+from sagemaker.inputs import TrainingInput
+import boto3
 
-def create_retraining_pipeline():
-    # Data collection step
-    processing_step = ProcessingStep(
-        name="CollectNewData",
-        processor=processor,
-        inputs=[...],
-        outputs=[...]
+# Get AWS account details
+sts = boto3.client('sts')
+account_id = sts.get_caller_identity()['Account']
+region = boto3.Session().region_name
+
+def create_retraining_pipeline(
+    role,
+    bucket_name,
+    captured_data_prefix='model-monitor/data-capture',
+    training_data_prefix='retraining/data'
+):
+    """
+    Create a complete retraining pipeline for continuous model improvement.
+    
+    Args:
+        role: IAM role ARN with necessary permissions
+        bucket_name: S3 bucket for data and artifacts
+        captured_data_prefix: S3 prefix where captured inference data is stored
+        training_data_prefix: S3 prefix for processed training data
+    
+    Returns:
+        Pipeline object
+    """
+    
+    # Pipeline parameters (can be overridden at execution time)
+    input_data_uri = ParameterString(
+        name="InputDataUri",
+        default_value=f"s3://{bucket_name}/{captured_data_prefix}"
     )
     
-    # Training step
+    model_approval_status = ParameterString(
+        name="ModelApprovalStatus",
+        default_value="PendingManualApproval"
+    )
+    
+    # Step 1: Data Processing - Convert captured data to training format
+    script_processor = ScriptProcessor(
+        role=role,
+        image_uri=f"763104351884.dkr.ecr.{region}.amazonaws.com/pytorch-training:2.0.0-cpu-py310",
+        instance_type='ml.m5.xlarge',
+        instance_count=1,
+        base_job_name='vlm-data-processing',
+        command=['python3']
+    )
+    
+    from sagemaker.processing import ProcessingInput, ProcessingOutput
+    
+    processing_step = ProcessingStep(
+        name="ProcessCapturedData",
+        processor=script_processor,
+        code='code-examples/module_6/process_captured_data.py',
+        inputs=[
+            ProcessingInput(
+                source=input_data_uri,
+                destination='/opt/ml/processing/input'
+            )
+        ],
+        outputs=[
+            ProcessingOutput(
+                output_name='training_data',
+                source='/opt/ml/processing/output/train',
+                destination=f"s3://{bucket_name}/{training_data_prefix}/train"
+            ),
+            ProcessingOutput(
+                output_name='validation_data',
+                source='/opt/ml/processing/output/val',
+                destination=f"s3://{bucket_name}/{training_data_prefix}/val"
+            )
+        ]
+    )
+    
+    # Step 2: Model Training
+    estimator = PyTorch(
+        entry_point='train.py',
+        source_dir='code-examples/module_4',
+        role=role,
+        framework_version='2.0.0',
+        py_version='py310',
+        instance_type='ml.g4dn.xlarge',
+        instance_count=1,
+        hyperparameters={
+            'epochs': 5,
+            'batch_size': 16,
+            'learning_rate': 2e-5,
+            'model_name': 'google/vit-base-patch16-224'
+        },
+        base_job_name='vlm-retraining'
+    )
+    
     training_step = TrainingStep(
         name="RetrainModel",
         estimator=estimator,
         inputs={
-            "training": processing_step.properties.ProcessingOutputConfig.Outputs[
-                "training_data"
-            ].S3Output
+            "training": TrainingInput(
+                s3_data=processing_step.properties.ProcessingOutputConfig.Outputs[
+                    "training_data"
+                ].S3Output.S3Uri,
+                content_type="application/x-image"
+            ),
+            "validation": TrainingInput(
+                s3_data=processing_step.properties.ProcessingOutputConfig.Outputs[
+                    "validation_data"
+                ].S3Output.S3Uri,
+                content_type="application/x-image"
+            )
         }
+    )
+    
+    # Step 3: Model Evaluation (optional but recommended)
+    from sagemaker.workflow.properties import PropertyFile
+    from sagemaker.workflow.conditions import ConditionGreaterThanOrEqualTo
+    from sagemaker.workflow.condition_step import ConditionStep
+    from sagemaker.workflow.functions import JsonGet
+    
+    evaluation_processor = ScriptProcessor(
+        role=role,
+        image_uri=f"763104351884.dkr.ecr.{region}.amazonaws.com/pytorch-inference:2.0.0-cpu-py310",
+        instance_type='ml.m5.xlarge',
+        instance_count=1,
+        base_job_name='vlm-model-evaluation',
+        command=['python3']
+    )
+    
+    evaluation_report = PropertyFile(
+        name="EvaluationReport",
+        output_name="evaluation",
+        path="evaluation.json"
+    )
+    
+    evaluation_step = ProcessingStep(
+        name="EvaluateModel",
+        processor=evaluation_processor,
+        code='code-examples/module_6/evaluate_model.py',
+        inputs=[
+            ProcessingInput(
+                source=training_step.properties.ModelArtifacts.S3ModelArtifacts,
+                destination='/opt/ml/processing/model'
+            ),
+            ProcessingInput(
+                source=processing_step.properties.ProcessingOutputConfig.Outputs[
+                    "validation_data"
+                ].S3Output.S3Uri,
+                destination='/opt/ml/processing/test'
+            )
+        ],
+        outputs=[
+            ProcessingOutput(
+                output_name='evaluation',
+                source='/opt/ml/processing/evaluation',
+                destination=f"s3://{bucket_name}/retraining/evaluation"
+            )
+        ],
+        property_files=[evaluation_report]
+    )
+    
+    # Step 4: Model Registration (conditional on evaluation)
+    from sagemaker.model_metrics import MetricsSource, ModelMetrics
+    from sagemaker.workflow.step_collections import RegisterModel
+    
+    model_metrics = ModelMetrics(
+        model_statistics=MetricsSource(
+            s3_uri=f"s3://{bucket_name}/retraining/evaluation/evaluation.json",
+            content_type="application/json"
+        )
+    )
+    
+    register_step = RegisterModel(
+        name="RegisterModel",
+        estimator=estimator,
+        model_data=training_step.properties.ModelArtifacts.S3ModelArtifacts,
+        content_types=["application/x-image"],
+        response_types=["application/json"],
+        inference_instances=["ml.g4dn.xlarge"],
+        transform_instances=["ml.g4dn.xlarge"],
+        model_package_group_name="VLMModelPackageGroup",
+        approval_status=model_approval_status,
+        model_metrics=model_metrics
+    )
+    
+    # Condition: Only register if accuracy >= 0.85
+    accuracy_condition = ConditionGreaterThanOrEqualTo(
+        left=JsonGet(
+            step_name=evaluation_step.name,
+            property_file=evaluation_report,
+            json_path="metrics.accuracy"
+        ),
+        right=0.85
+    )
+    
+    condition_step = ConditionStep(
+        name="CheckAccuracy",
+        conditions=[accuracy_condition],
+        if_steps=[register_step],
+        else_steps=[]  # Do nothing if accuracy is too low
     )
     
     # Create pipeline
     pipeline = Pipeline(
         name="VLMRetrainingPipeline",
-        steps=[processing_step, training_step]
+        parameters=[
+            input_data_uri,
+            model_approval_status
+        ],
+        steps=[
+            processing_step,
+            training_step,
+            evaluation_step,
+            condition_step
+        ],
+        sagemaker_session=None  # Uses default session
     )
     
     return pipeline
 
-# Create and start pipeline
-pipeline = create_retraining_pipeline()
+# Create and deploy pipeline
+pipeline = create_retraining_pipeline(
+    role=role,
+    bucket_name=bucket
+)
+
+# Register pipeline
 pipeline.upsert(role_arn=role)
+print(f"✅ Pipeline created: {pipeline.name}")
+
+# Start execution
 execution = pipeline.start()
+print(f"✅ Execution started: {execution.arn}")
+
+# Wait for completion (optional)
+execution.wait()
+print(f"✅ Execution completed with status: {execution.describe()['PipelineExecutionStatus']}")
 ```
+
+> **Note:** This pipeline requires additional helper scripts:
+> - `code-examples/module_6/process_captured_data.py` - Converts captured data to training format
+> - `code-examples/module_6/evaluate_model.py` - Evaluates model performance
+> 
+> These are included in the Module 6 code examples.
 
 ## Validation
 
