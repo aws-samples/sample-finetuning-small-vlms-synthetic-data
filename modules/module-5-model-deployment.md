@@ -56,8 +56,8 @@ from sagemaker.pytorch import PyTorchModel
 model = PyTorchModel(
     model_data=estimator.model_data,  # From training job
     role=role,
-    framework_version="1.13.1",
-    py_version="py39",
+    framework_version="2.0.0",
+    py_version="py310",
     entry_point="inference.py"
 )
 ```
