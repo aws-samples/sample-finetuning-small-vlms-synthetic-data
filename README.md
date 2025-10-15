@@ -80,7 +80,7 @@ Self-contained Jupyter notebooks you can run start-to-finish:
 
 **For Production Engineers (2 hours):**
 - **[Production Pipeline Notebook](notebooks/production-pipeline.ipynb)** - Complete MLOps pipeline
-- **Cost:** $15-25 | **Output:** Trained model, deployed endpoint, monitoring
+- **Cost:** $15-25 | **Output:** Trained model, deployed endpoint, monitoring, automated retraining
 
 #### **Path B: Modules (Educational - Step-by-Step Learning)**
 Detailed modules for deep understanding of each component:

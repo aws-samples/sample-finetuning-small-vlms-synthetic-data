@@ -14,9 +14,9 @@
 **→ `production-pipeline.ipynb`** (NEW)
 - ⏱️ **~2 hours** to complete
 - 💰 **$15-25** estimated cost
-- 🎯 **Goal:** Build a production-ready ML pipeline end-to-end
+- 🎯 **Goal:** Build a production-ready MLOps pipeline end-to-end
 - **Use when:** Moving from PoC to production or running full training+deploy
-- **Outputs:** Trained model, registered model, deployed endpoint, monitoring
+- **Outputs:** Trained model, registered model, deployed endpoint, monitoring, automated retraining pipeline
 
 ### For Production Implementation:
 **→ [Production Pipeline Guide](../docs/PRODUCTION_PIPELINE.md)**
@@ -104,7 +104,7 @@ Simply run the first cell before executing any subsequent cells—no manual edit
 | **Cost** | $3-5 | $15-25 |
 | **Prerequisites** | AWS account + Bedrock access | AWS account + SageMaker access |
 | **Data** | Uses sample data | Your data or sample data |
-| **Outputs** | Decision metrics | Trained model, registry, endpoint, monitoring |
+| **Outputs** | Decision metrics | Trained model, registry, endpoint, monitoring, retraining pipeline |
 | **Target Audience** | Decision-makers | Production engineers & practitioners |
 | **Depth** | High-level validation | End-to-end production |
 
