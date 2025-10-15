@@ -14,8 +14,10 @@ In this module, you'll learn how to deploy your trained VLM to a production envi
 
 ## Prerequisites
 - Completed Modules 1-4
-- Trained model artifact in S3
-- SageMaker execution role
+- SageMaker Studio environment initialized (run the "WORKSHOP INITIALIZATION" cell or call `initialize_notebook()`)
+- Trained model artifact produced by the production notebook (stored in S3 by Section 3)
+
+> **Tip:** Section 5 of `notebooks/production-pipeline.ipynb` deploys the most recent model artifact, configures data capture, and demonstrates blue/green traffic shifting. Use this module for customization or to port the logic into automation pipelines.
 
 ## Step 1: Create Model
 

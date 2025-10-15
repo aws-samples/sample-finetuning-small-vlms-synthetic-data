@@ -2,17 +2,19 @@
 
 This directory contains working code examples for each module of the VLM fine-tuning workshop.
 
+**📝 Note:** Code directories use underscores (`module_1/`) for Python import compatibility, while documentation files use hyphens (`module-1-environment-setup.md`) for readability. Both refer to the same modules.
+
 ---
 
 ## 📁 Directory Structure
 
 ```
 code-examples/
-├── module-1/          # Environment Setup
-├── module-2/          # Dataset Preparation & Auto-labeling
-├── module-3/          # Synthetic Data Generation
-├── module-4/          # Model Training
-└── module-5/          # Model Deployment
+├── module_1/          # Environment Setup (corresponds to module-1-environment-setup.md)
+├── module_2/          # Dataset Preparation & Auto-labeling (module-2-dataset-preparation.md)
+├── module_3/          # Synthetic Data Generation (module-3-synthetic-data-generation.md)
+├── module_4/          # Model Training (module-4-model-training.md)
+└── module_5/          # Model Deployment (module-5-model-deployment.md)
 ```
 
 ---
@@ -22,13 +24,13 @@ code-examples/
 ### Test Everything Works:
 ```bash
 # 1. Validate environment
-python code-examples/module-1/setup_validation.py
+python code-examples/module_1/setup_validation.py
 
 # 2. Generate sample data
 python scripts/generate_sample_images.py
 
 # 3. Train locally
-python code-examples/module-4/train.py --data_dir sample-data --epochs 2
+python code-examples/module_4/train.py --data_dir sample-data --epochs 2
 ```
 
 ---
@@ -37,13 +39,13 @@ python code-examples/module-4/train.py --data_dir sample-data --epochs 2
 
 ### Module 1: Environment Setup
 
-**File:** `module-1/setup_validation.py`
+**File:** `module_1/setup_validation.py`
 
 **Purpose:** Validate that your environment is correctly configured
 
 **Usage:**
 ```bash
-python code-examples/module-1/setup_validation.py
+python code-examples/module_1/setup_validation.py
 ```
 
 **What it checks:**
@@ -57,22 +59,22 @@ python code-examples/module-1/setup_validation.py
 ### Module 2: Dataset Preparation
 
 **Files:**
-- `module-2/auto_label_with_nova.py` - Complete Nova Pro integration (400+ lines)
-- `module-2/auto_label_dataset.py` - Simplified wrapper
+- `module_2/auto_label_with_nova.py` - Complete Nova Pro integration (400+ lines)
+- `module_2/auto_label_dataset.py` - Simplified wrapper
 
 **Purpose:** Automatically label images using Amazon Nova Pro
 
 **Usage:**
 ```bash
 # Full-featured version
-python code-examples/module-2/auto_label_with_nova.py \
+python code-examples/module_2/auto_label_with_nova.py \
     --dataset your_dataset \
     --prompt "Analyze this image and describe the safety level" \
     --region us-east-1 \
     --max-samples 10
 
 # Simplified version
-python code-examples/module-2/auto_label_dataset.py \
+python code-examples/module_2/auto_label_dataset.py \
     --dataset your_dataset \
     --prompt "Describe the safety level"
 ```
@@ -93,7 +95,7 @@ python code-examples/module-2/auto_label_dataset.py \
 
 ### Module 3: Synthetic Data Generation
 
-**File:** `module-3/generate_synthetic_data.py`
+**File:** `module_3/generate_synthetic_data.py`
 
 **Purpose:** Generate synthetic training data using NVIDIA Omniverse
 
@@ -119,7 +121,7 @@ generate_dataset(
 
 ### Module 4: Model Training
 
-**File:** `module-4/train.py` (273 lines, production-ready)
+**File:** `module_4/train.py` (273 lines, production-ready)
 
 **Purpose:** Train Vision Language Models locally or on SageMaker
 
@@ -127,7 +129,7 @@ generate_dataset(
 
 **Local training:**
 ```bash
-python code-examples/module-4/train.py \
+python code-examples/module_4/train.py \
     --data_dir sample-data \
     --epochs 10 \
     --train_batch_size 8 \
@@ -136,7 +138,7 @@ python code-examples/module-4/train.py \
 ```
 
 **SageMaker training:**
-See `notebooks/module-4-training.ipynb` for complete example
+See `notebooks/production-pipeline.ipynb` for the complete, self-contained production example
 
 **Features:**
 - Complete VLMDataset class with COCO format support
@@ -165,7 +167,7 @@ The script automatically detects if it's running:
 
 ### Module 5: Model Deployment
 
-**File:** `module-5/inference.py`
+**File:** `module_5/inference.py`
 
 **Purpose:** Inference script for SageMaker endpoints
 
@@ -257,13 +259,13 @@ data_dir/
 ### Test Individual Scripts:
 ```bash
 # Module 1
-python code-examples/module-1/setup_validation.py
+python code-examples/module_1/setup_validation.py
 
 # Module 2 (requires AWS Bedrock access)
-python code-examples/module-2/auto_label_dataset.py --dataset test --max-samples 5
+python code-examples/module_2/auto_label_dataset.py --dataset test --max-samples 5
 
 # Module 4 (requires sample data)
-python code-examples/module-4/train.py --data_dir sample-data --epochs 1
+python code-examples/module_4/train.py --data_dir sample-data --epochs 1
 ```
 
 ### Test End-to-End:
@@ -272,7 +274,7 @@ python code-examples/module-4/train.py --data_dir sample-data --epochs 1
 python scripts/generate_sample_images.py
 
 # 2. Train model
-python code-examples/module-4/train.py --data_dir sample-data --epochs 2
+python code-examples/module_4/train.py --data_dir sample-data --epochs 2
 
 # 3. Verify model saved
 ls outputs/final_model/
@@ -301,7 +303,7 @@ pip install -r requirements.txt
 ### CUDA/GPU Errors
 ```bash
 # Train on CPU instead
-python code-examples/module-4/train.py --data_dir sample-data
+python code-examples/module_4/train.py --data_dir sample-data
 ```
 
 ### Data Not Found

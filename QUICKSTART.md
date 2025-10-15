@@ -55,38 +55,48 @@ Enter your:
 - Default region (e.g., `us-east-1`)
 - Default output format (e.g., `json`)
 
-## Step 3: Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-## Step 4: Validate Your Environment
-
-```bash
-python code-examples/module-1/setup_validation.py
-```
-
-You should see:
-```
-✓ SageMaker Version: X.X.X
-✓ FiftyOne Version: X.X.X
-✓ AWS Account ID: XXXXXXXXXXXX
-✓ All checks passed! Environment is ready.
-```
-
-## Step 5: Launch SageMaker Studio
+## Step 3: Launch SageMaker Studio
 
 1. Open the [Amazon SageMaker Console](https://console.aws.amazon.com/sagemaker/)
 2. Click **Studio** in the left navigation
 3. Click **Create Studio** (if not already created)
 4. Follow the setup wizard
 
-## Step 6: Start the Workshop
+## Step 4: Initialize the Workshop Environment
 
-Open the first module and begin your journey:
+1. In Studio, open a **System terminal** and clone this repository if you have not already:
+   ```bash
+   git clone https://github.com/aws-samples/finetuning-small-vlms-with-synthetic-data.git
+   ```
+2. Open either notebook under `notebooks/` (`quick-poc.ipynb` or `production-pipeline.ipynb`).
+3. **Run the first cell** titled "CELL 1: WORKSHOP INITIALIZATION". It will:
+   - Install Python dependencies from `requirements.txt`
+   - Configure notebook paths
+   - Generate sample data (if missing)
+
+You are ready to begin once the cell prints `✅ INITIALIZATION COMPLETE`.
+
+## Step 5: Choose Your Path
+
+### 🚀 Fast Path: Notebooks (Recommended)
+
+**For Decision-Makers (30 minutes):**
+- Open [Quick PoC Notebook](notebooks/quick-poc.ipynb) in SageMaker Studio
+- Run all cells to validate the stack
+- Get cost projections and decision metrics
+
+**For Production Engineers (2 hours):**
+- Open [Production Pipeline Notebook](notebooks/production-pipeline.ipynb) in SageMaker Studio
+- Build complete MLOps pipeline end-to-end
+- Deploy production-ready model with monitoring
+
+### 📚 Educational Path: Modules (4-5 hours)
+
+For deep learning and theory:
 
 📖 [Module 1: Environment Setup](modules/module-1-environment-setup.md)
+
+Then follow modules 2-6 in sequence.
 
 ## Estimated Costs
 

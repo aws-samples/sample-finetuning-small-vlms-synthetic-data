@@ -15,6 +15,9 @@ In this module, you'll learn how to use NVIDIA Omniverse to generate synthetic t
 - g4dn.xlarge or better GPU instance
 - NVIDIA driver installed
 - Docker runtime configured
+- SageMaker Studio environment initialized (run the "WORKSHOP INITIALIZATION" cell in any notebook so the repository, sample data, and dependencies are in place before exporting synthetic data back into the workflow)
+
+> **Tip:** The notebooks generated sample data under `sample-data/`. Use this module when you are ready to replace that sample set with your own synthetic dataset.
 
 ## Step 1: Set Up NVIDIA Omniverse
 

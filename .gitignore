@@ -33,6 +33,7 @@ datasets/
 # Models
 models/
 checkpoints/
+outputs/
 *.pt
 *.pth
 *.ckpt

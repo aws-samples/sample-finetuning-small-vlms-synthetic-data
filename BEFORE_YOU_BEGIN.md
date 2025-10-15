@@ -9,14 +9,17 @@ Complete these prerequisite steps before starting the workshop. This ensures you
 
 ## ✅ Prerequisites Checklist
 
+### Essential (Required for All Paths):
 - [ ] AWS Account created
 - [ ] AWS CLI installed
 - [ ] AWS credentials configured
-- [ ] Bedrock access requested and approved
-- [ ] NGC account created
 - [ ] Python 3.9+ installed
 - [ ] Git installed
 - [ ] Billing alerts configured
+
+### Path-Specific (Required Only for Certain Workflows):
+- [ ] **Bedrock access** - Required for Quick PoC and auto-labeling (Module 2)
+- [ ] **NGC account** - Required only for synthetic data generation (Module 3)
 
 ---
 
@@ -419,9 +422,17 @@ aws bedrock list-foundation-models --region us-east-1 --query 'modelSummaries[?c
 
 ## 🎯 You're Ready!
 
-### ✅ If all checks passed:
+### ✅ If all checks passed, choose your path:
+
+**Path A: Notebooks (Recommended - Fastest)**
+1. **Decision-Makers:** Run [Quick PoC Notebook](notebooks/quick-poc.ipynb) (30 min, $3-5)
+2. **Production Engineers:** Run [Production Pipeline Notebook](notebooks/production-pipeline.ipynb) (2 hrs, $15-25)
+3. See [Notebooks README](notebooks/README.md) for detailed comparison
+
+**Path B: Educational Modules (Step-by-Step)**
 1. Proceed to [QUICKSTART.md](QUICKSTART.md)
 2. Or jump directly to [Module 1](modules/module-1-environment-setup.md)
+3. Follow modules 1-6 in sequence
 
 ### ❌ If something failed:
 1. Check [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
@@ -468,7 +479,10 @@ aws bedrock list-foundation-models --region us-east-1 --query 'modelSummaries[?c
 
 **Setup costs:** $0 (everything is free)
 
-**Workshop costs:** $25-75 (see individual modules)
+**Workshop costs:** $3-75 (varies by path)
+- Quick PoC Notebook: $3-5
+- Production Pipeline Notebook: $15-25
+- Full Educational Modules: $25-75
 
 ---
 

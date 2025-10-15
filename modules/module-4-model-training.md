@@ -15,8 +15,10 @@ In this module, you'll learn how to fine-tune a Vision Language Model using Amaz
 
 ## Prerequisites
 - Completed Modules 1-3
-- Training data in S3
-- SageMaker Studio configured
+- SageMaker Studio environment initialized (the "WORKSHOP INITIALIZATION" cell installs dependencies and populates `sample-data/`)
+- Training data exported to S3 (the production notebook uploads the generated or curated dataset automatically)
+
+> **Tip:** Section 3 of `notebooks/production-pipeline.ipynb` orchestrates the training job end-to-end. Use this module for deeper understanding or when customizing beyond the baseline notebook.
 
 ## Step 1: Prepare Training Manifest
 
@@ -120,7 +122,28 @@ class VLModel(pl.LightningModule):
         return torch.optim.AdamW(self.parameters(), lr=2e-5)
 ```
 
-## Step 4: Configure Training Job
+## Step 4: Configure Training Job (Notebook Shortcut)
+
+```python
+from sagemaker.pytorch import PyTorch
+
+estimator = PyTorch(
+    entry_point='train.py',
+    source_dir=str(project_root / 'code-examples/module_4'),
+    role=role,
+    framework_version='2.0.0',
+    py_version='py310',
+    instance_count=prod_config.TRAINING_INSTANCE_COUNT,
+    instance_type=prod_config.TRAINING_INSTANCE_TYPE,
+    hyperparameters=hyperparameters,
+    output_path=f's3://{bucket}/{project_name}/models',
+    use_spot_instances=True,
+    max_wait=7200,
+    max_run=3600
+)
+```
+
+The production notebook constructs this estimator after logging hyperparameters and dataset locations to SageMaker Experiments.
 
 ```python
 import sagemaker

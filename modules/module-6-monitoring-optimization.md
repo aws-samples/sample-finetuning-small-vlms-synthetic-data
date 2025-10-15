@@ -14,8 +14,11 @@ In this module, you'll learn how to monitor your deployed VLM's performance and 
 
 ## Prerequisites
 - Completed Modules 1-5
-- Deployed model endpoint
+- SageMaker Studio environment initialized (the production notebook shares the same configuration object)
+- Endpoint deployed via `notebooks/production-pipeline.ipynb` Section 5 (data capture enabled) and baseline captured for monitoring
 - CloudWatch access
+
+> **Tip:** Section 6 of the production notebook provisions auto-scaling, CloudWatch alarms, and SNS topics. Use this module to understand each component in depth or adapt the examples for automation.
 
 ## Step 1: Set Up Model Monitor
 
