@@ -145,7 +145,6 @@ if __name__ == "__main__":
 
     logger.info("\n✓ Auto-labeling complete!")
     launch_msg = (
-        "Launch FiftyOne to review: "
-        "fo.launch_app(dataset=fo.load_dataset('%s'))"
+        "Launch FiftyOne to review: " "fo.launch_app(dataset=fo.load_dataset('%s'))"
     )
     logger.info(launch_msg, args.dataset)

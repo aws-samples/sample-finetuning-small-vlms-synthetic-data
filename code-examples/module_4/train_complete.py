@@ -154,9 +154,7 @@ class VLModel(pl.LightningModule):
         )
 
         # Load feature extractor
-        self.feature_extractor = AutoFeatureExtractor.from_pretrained(
-            model_name
-        )
+        self.feature_extractor = AutoFeatureExtractor.from_pretrained(model_name)
 
         # Metrics
         self.train_acc = []

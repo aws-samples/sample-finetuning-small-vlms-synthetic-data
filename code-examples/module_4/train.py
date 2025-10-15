@@ -130,9 +130,7 @@ class VLModel(pl.LightningModule):
             config=config,
             ignore_mismatched_sizes=True,
         )
-        self.feature_extractor = AutoFeatureExtractor.from_pretrained(
-            model_name
-        )
+        self.feature_extractor = AutoFeatureExtractor.from_pretrained(model_name)
 
     def forward(self, pixel_values):
         return self.model(pixel_values=pixel_values)
