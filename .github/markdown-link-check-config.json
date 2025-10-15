@@ -8,6 +8,12 @@
     },
     {
       "pattern": "YOUR_ORG"
+    },
+    {
+      "pattern": "^https://github.com/.*/issues$"
+    },
+    {
+      "pattern": "^https://github.com/.*/discussions$"
     }
   ],
   "timeout": "20s",
