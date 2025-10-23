@@ -37,7 +37,7 @@ Once Studio has launched, you need to clone the workshop repository.
 2.  **Clone the Repository**
     - In the terminal, run the following command:
     ```bash
-    git clone [https://github.com/aws-samples/finetuning-small-vlms-with-synthetic-data.git](https://github.com/aws-samples/finetuning-small-vlms-with-synthetic-data.git)
+    git clone https://github.com/derickgt/finetuning-small-vlms-synthetic-data.git
     ```
     - This will create a new directory named `finetuning-small-vlms-with-synthetic-data` in your Studio file browser.
 
