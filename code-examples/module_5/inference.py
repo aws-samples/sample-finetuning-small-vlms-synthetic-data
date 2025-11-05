@@ -3,7 +3,7 @@ Module 5: Model Deployment - Inference Script
 """
 
 import torch
-from transformers import AutoModelForImageClassification, AutoFeatureExtractor
+from transformers import AutoModelForImageClassification, AutoImageProcessor
 from PIL import Image
 import io
 import json
@@ -11,20 +11,20 @@ import json
 
 def model_fn(model_dir):
     """
-    Load model and feature extractor.
+    Load model and image processor.
 
     Args:
         model_dir: Directory containing model artifacts
 
     Returns:
-        Tuple of (model, feature_extractor)
+        Tuple of (model, image_processor)
     """
     model = AutoModelForImageClassification.from_pretrained(model_dir)
-    feature_extractor = AutoFeatureExtractor.from_pretrained(model_dir)
+    image_processor = AutoImageProcessor.from_pretrained(model_dir)
 
     model.eval()
 
-    return model, feature_extractor
+    return model, image_processor
 
 
 def input_fn(request_body, request_content_type):
@@ -54,15 +54,15 @@ def predict_fn(input_object, model):
 
     Args:
         input_object: PIL Image
-        model: Tuple of (model, feature_extractor)
+        model: Tuple of (model, image_processor)
 
     Returns:
         Model predictions
     """
-    model, feature_extractor = model
+    model, image_processor = model
 
     # Preprocess
-    inputs = feature_extractor(input_object, return_tensors="pt")
+    inputs = image_processor(input_object, return_tensors="pt")
 
     # Inference
     with torch.no_grad():
