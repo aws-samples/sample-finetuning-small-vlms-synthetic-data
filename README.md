@@ -3,24 +3,40 @@
 ## Overview
 This workshop teaches you how to fine-tune and deploy Small Vision Language Models (VLMs) using AWS, NVIDIA Omniverse & Voxel51 services. You'll learn how to generate synthetic training data, auto-label datasets, fine-tune models, and deploy them for Physical AI use cases.
 
-**Time to complete:** 30 minutes to 5 hours (depending on path)  
-**Cost to complete:** $3-75 (varies by path and instance types used)
-- Quick PoC: $3-5 (30 min)
-- Production Pipeline: $15-25 (2 hours)
-- Full Educational Modules: $25-75 (4-5 hours)
-
-## Prerequisites
-- AWS Account with admin access
-- Familiarity with Python
-- Basic understanding of machine learning concepts
 
 ## Learning Objectives
 After completing this workshop, you will be able to:
-- Generate synthetic training data using NVIDIA Omniverse
+- Generate synthetic training data using NVIDIA Omniverse *(Modules only)*
 - Auto-label datasets using foundation models and Voxel51 FiftyOne
 - Fine-tune VLMs using Amazon SageMaker
 - Deploy models to production using SageMaker endpoints
 - Monitor and improve model performance over time
+
+## Getting Started
+
+### Choose Your Learning Path
+
+**🚀 Hands-On with Notebooks** 
+Run self-contained Jupyter notebooks for practical implementation:
+- **[Quick PoC Notebook](notebooks/quick-poc.ipynb)** - 30 minutes, $3-5
+- **[Production Pipeline Notebook](notebooks/production-pipeline.ipynb)** - 2 hours, $15-25
+
+**📚 Informational Modules**
+Read detailed explanations and theory without running code:
+- **[Module 1: Environment Setup](modules/module-1-environment-setup.md)** through **[Module 6: Monitoring](modules/module-6-monitoring-optimization.md)**
+- Includes synthetic data generation with NVIDIA Omniverse (not covered in notebooks)
+
+### Prerequisites (For Hands-On Notebooks)
+
+Before running the notebooks, complete these setup steps:
+
+**📋 [See Complete Setup Guide →](BEFORE_YOU_BEGIN.md)**
+
+**Quick Checklist:**
+- ✅ AWS Account with admin access
+- ✅ AWS CLI configured (`aws configure`)
+- ✅ Python 3.9+ installed
+- ✅ Basic familiarity with Python and ML concepts
 
 ## Architecture Overview
 The workshop follows a complete ML pipeline:
@@ -30,67 +46,22 @@ The workshop follows a complete ML pipeline:
 4. **Deployment** → SageMaker endpoints serve the model
 5. **Monitoring** → CloudWatch and Model Monitor track performance
 
-## Workshop Modules
+## Workshop Modules (Informational Content)
 
-### [Module 1: Environment Setup](modules/module-1-environment-setup.md) (30 minutes)
-- Configure AWS permissions
-- Launch SageMaker Studio
-- Set up development environment
+For detailed explanations and step-by-step learning, explore these modules:
 
-### [Module 2: Dataset Preparation](modules/module-2-dataset-preparation.md) (60 minutes)
-- Auto-label VQA with foundation models
-- Curate datasets with FiftyOne
-- Prepare training manifests
+| Module | Topic | Duration |
+|--------|-------|----------|
+| [Module 1](modules/module-1-environment-setup.md) | Environment Setup | 30 min |
+| [Module 2](modules/module-2-dataset-preparation.md) | Dataset Preparation & Auto-labeling | 60 min |
+| [Module 3](modules/module-3-synthetic-data-generation.md) | **Synthetic Data with NVIDIA Omniverse** | 45 min |
+| [Module 4](modules/module-4-model-training.md) | Model Training | 60 min |
+| [Module 5](modules/module-5-model-deployment.md) | Model Deployment | 45 min |
+| [Module 6](modules/module-6-monitoring-optimization.md) | Monitoring & Optimization | 30 min |
 
-### [Module 3: Synthetic Data Generation](modules/module-3-synthetic-data-generation.md) (45 minutes)
-- Install NVIDIA Omniverse
-- Create synthetic datasets
-- Export labeled data to FiftyOne
+> 💡 **Note:** Module 3 (Synthetic Data Generation with NVIDIA Omniverse) is only covered in the modules, not in the notebooks. The notebooks use pre-generated sample data.
 
-### [Module 4: Model Training](modules/module-4-model-training.md) (60 minutes)
-- Select model architecture
-- Configure training jobs
-- Fine-tune on SageMaker
-
-### [Module 5: Model Deployment](modules/module-5-model-deployment.md) (45 minutes)
-- Create SageMaker endpoints
-- Configure auto-scaling
-- Test inference
-
-### [Module 6: Monitoring & Optimization](modules/module-6-monitoring-optimization.md) (30 minutes)
-- Set up Model Monitor
-- Configure alerts
-- Implement improvement pipeline
-
-## Code Examples
-All code examples are available in the [`code-examples/`](code-examples/) directory, organized by module.
-
-## Getting Started
-
-### 🎯 Choose Your Path:
-
-This workshop offers **TWO distinct paths** - choose based on your goals:
-
-#### **Path A: Notebooks (Fastest - Recommended for Most Users)**
-Self-contained Jupyter notebooks you can run start-to-finish:
-
-**For Decision-Makers (30 minutes):**
-- **[Quick PoC Notebook](notebooks/quick-poc.ipynb)** - Validate the stack, get cost projections, make a decision
-- **Cost:** $3-5 | **Output:** Decision metrics
-
-**For Production Engineers (2 hours):**
-- **[Production Pipeline Notebook](notebooks/production-pipeline.ipynb)** - Complete MLOps pipeline
-- **Cost:** $15-25 | **Output:** Trained model, deployed endpoint, monitoring, automated retraining
-
-#### **Path B: Modules (Educational - Step-by-Step Learning)**
-Detailed modules for deep understanding of each component:
-
-1. **[Before You Begin](BEFORE_YOU_BEGIN.md)** ⭐ Start here! (30-45 min)
-2. **[Quick Start Guide](QUICKSTART.md)** - Get running in 10 minutes
-3. **[Module 1: Environment Setup](modules/module-1-environment-setup.md)** - Begin the workshop
-4. Follow modules 1-6 in sequence (complete all 6 modules)
-
-**When to use Path B:** You want to learn each component in depth, understand the theory, and build from scratch.
+**Code Examples:** All code is available in [`code-examples/`](code-examples/) directory, organized by module.
 
 ### 📚 Helpful Resources:
 - **[Console Quick Links](CONSOLE_LINKS.md)** - Bookmark this! All AWS console links
