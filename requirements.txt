@@ -1,35 +1,47 @@
-# Core ML Libraries
-torch>=2.0.0
-torchvision>=0.15.0
-transformers>=4.30.0
-pytorch-lightning>=2.0.0
+# ============================================
+# Core deep learning stack
+# ============================================
+torch>=2.1.0
+torchvision>=0.16.0
+pytorch-lightning>=2.2.0
+transformers>=4.37.0
 
-# AWS SDK
-boto3>=1.26.0
-sagemaker>=2.150.0
-
-# Data Processing
-fiftyone>=0.21.0
-opencv-python>=4.8.0
-pillow>=10.0.0
+# ============================================
+# Data processing & computer vision
+# ============================================
 numpy>=1.24.0
 pandas>=2.0.0
-
-# NVIDIA Omniverse (for synthetic data generation)
-# Note: Omniverse requires separate installation via Docker
-# See Module 3 for detailed instructions
-
-# Visualization
-matplotlib>=3.7.0
-seaborn>=0.12.0
-
-# Utilities
+scikit-learn>=1.3.0
+opencv-python>=4.8.0
+Pillow>=10.0.0
 tqdm>=4.65.0
 pyyaml>=6.0
 python-dotenv>=1.0.0
 
-# Optional: For hyperparameter tuning
+# ============================================
+# Visualization & notebook utilities
+# ============================================
+matplotlib>=3.7.0
+seaborn>=0.12.0
+jupyterlab>=4.0.0
+ipykernel>=6.25.0
+
+# ============================================
+# AWS & MLOps dependencies
+# ============================================
+boto3>=1.34.0
+botocore>=1.34.0
+sagemaker>=2.190.0
+fiftyone>=0.21.0
+
+# ============================================
+# Experimentation & optimization
+# ============================================
 optuna>=3.2.0
 
-# Optional: For model evaluation
-scikit-learn>=1.3.0
+# ============================================
+# Notes
+# ============================================
+# Synthetic data generation in Module 3 relies on NVIDIA Omniverse
+# (omni.replicator). Install via the Omniverse launcher/Docker image;
+# it is not distributed on PyPI, so it is intentionally left out here.
