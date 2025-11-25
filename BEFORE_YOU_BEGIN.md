@@ -5,11 +5,31 @@
 
 Complete these prerequisite steps before starting the workshop. This ensures you have all necessary accounts, credentials, and access permissions.
 
+## Where to Run the Notebooks
+
+You have two options for running the hands-on notebooks:
+
+**Option 1: Local IDE** (VS Code, Kiro, etc.)
+- Run notebooks on your local machine
+- Requires Python 3.9+ and AWS CLI configured
+
+**Option 2: SageMaker Studio**
+- Run notebooks in AWS cloud environment
+- No local Python setup needed
+
+**⚠️ Important:** Regardless of where you run the notebooks, you **must create a SageMaker Studio domain** to visualize and manage the resources created by the notebooks, including:
+- Model Monitor dashboards
+- Inference endpoints
+- Training jobs
+- Model registry
+
+> 💡 **Note:** If you're using the **hands-on notebooks**, you can skip synthetic data generation setup. The notebooks use pre-generated sample data. Synthetic data generation with NVIDIA Omniverse is only covered in **Module 3** for those following the informational modules.
+
 ---
 
 ## ✅ Prerequisites Checklist
 
-### Essential (Required for All Paths):
+### Essential (Required for Notebooks):
 - [ ] AWS Account created
 - [ ] AWS CLI installed
 - [ ] AWS credentials configured
@@ -17,13 +37,13 @@ Complete these prerequisite steps before starting the workshop. This ensures you
 - [ ] Git installed
 - [ ] Billing alerts configured
 
-### Path-Specific (Required Only for Certain Workflows):
+### Optional (Module-Specific):
 - [ ] **Bedrock access** - Required for Quick PoC and auto-labeling (Module 2)
-- [ ] **NGC account** - Required only for synthetic data generation (Module 3)
+- [ ] **NGC account** - Required only for synthetic data generation (Module 3 - not in notebooks)
 
 ---
 
-## 1️⃣ Create AWS Account (If Needed)
+## Create AWS Account (If Needed)
 
 ### If you don't have an AWS account:
 
@@ -61,7 +81,72 @@ Complete these prerequisite steps before starting the workshop. This ensures you
 
 ---
 
-## 2️⃣ Install Prerequisites
+## Create SageMaker Studio Domain
+
+**⚠️ REQUIRED:** You need a SageMaker Studio domain to visualize and manage resources created by the notebooks (Model Monitor, endpoints, training jobs, etc.).
+
+### Quick Setup (Recommended):
+
+1. **Open SageMaker Console**
+   - 🔗 [https://console.aws.amazon.com/sagemaker/](https://console.aws.amazon.com/sagemaker/)
+   - **Important:** Select region `us-east-1` (top right)
+
+2. **Navigate to Domains**
+   - Click "Admin configurations" in left sidebar
+   - Click "Domains"
+   - 🔗 Direct link: [SageMaker Domains](https://console.aws.amazon.com/sagemaker/home?region=us-east-1#/studio)
+
+3. **Create Domain**
+   - Select "Create domain" button
+   - Choose "Quick setup" (recommended for workshop)
+   - Click "Set up"
+
+4. **Wait for Creation**
+   - Status will show "Pending"
+   - **Wait time:** 5-10 minutes
+   - Status will change to "InService" when ready
+   - ☕ Good time for a coffee break!
+
+5. **Verify Domain Created**
+   - You should see your domain listed with status "InService"
+   - Note the domain name (e.g., `quick-setup-domain`)
+
+### What Quick Setup Creates:
+
+- ✅ SageMaker Studio domain with default settings
+- ✅ Default execution role with necessary permissions
+- ✅ VPC and security groups
+- ✅ User profile for accessing Studio
+
+### Access SageMaker Studio (Optional):
+
+If you want to run notebooks in SageMaker Studio instead of locally:
+
+1. From the Domains page, click your domain name
+2. Select "Add user" if needed.
+3. Under "User profiles", click "Launch" → "Studio"
+4. Wait for Studio to load (first time takes 2-3 minutes)
+5. Select JupyterLab
+6. You can now upload and run notebooks in Studio
+
+### Cost Note:
+
+- Domain creation is **free**
+- You only pay when running notebooks or training jobs
+- Studio notebooks on `ml.t3.medium` cost ~$0.05/hour
+- Remember to stop instances when not in use!
+
+### Troubleshooting:
+
+**If domain creation fails:**
+- Check you have admin permissions
+- Ensure you're in a supported region (us-east-1 recommended)
+- Try "Quick setup" instead of custom setup
+- See [SageMaker Domain Setup Guide](https://docs.aws.amazon.com/sagemaker/latest/dg/gs-studio-onboard.html)
+
+---
+
+## Install Prerequisites
 
 ### Install AWS CLI
 
@@ -133,7 +218,7 @@ git --version
 
 ---
 
-## 3️⃣ Create AWS IAM User and Get Credentials
+## Create AWS IAM User and Get Credentials
 
 ### Step-by-Step:
 
@@ -186,7 +271,7 @@ git --version
 
 ---
 
-## 4️⃣ Configure AWS Credentials
+## Configure AWS Credentials
 
 ### Configure AWS CLI:
 
@@ -234,7 +319,7 @@ aws sts get-caller-identity
 
 ---
 
-## 5️⃣ Request Amazon Bedrock Access
+## Request Amazon Bedrock Access
 
 **⚠️ CRITICAL:** You must request access to Bedrock models before Module 2.
 
@@ -275,9 +360,9 @@ aws sts get-caller-identity
 
 ---
 
-## 6️⃣ Create NVIDIA NGC Account
+## Create NVIDIA NGC Account
 
-**Required for:** Module 3 (Synthetic Data Generation with Omniverse)
+**Required for:** Module 3 (Synthetic Data Generation with Omniverse) - **Optional for notebooks**
 
 ### Step-by-Step:
 
@@ -323,7 +408,7 @@ aws sts get-caller-identity
 
 ---
 
-## 7️⃣ Set Up Billing Alerts
+## Set Up Billing Alerts
 
 **⚠️ IMPORTANT:** Set this up BEFORE starting to avoid surprise costs.
 
@@ -366,7 +451,7 @@ aws sts get-caller-identity
 
 ---
 
-## 8️⃣ Install FiftyOne (Optional - Can Do Later)
+## Install FiftyOne (Optional - Can Do Later)
 
 **Required for:** Module 2 (Dataset Preparation)
 
@@ -392,7 +477,7 @@ python -c "import fiftyone as fo; print(f'FiftyOne version: {fo.__version__}')"
 
 ---
 
-## 9️⃣ Verification Checklist
+## Verification Checklist
 
 Run these commands to verify everything is set up:
 
