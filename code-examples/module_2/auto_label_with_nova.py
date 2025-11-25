@@ -388,7 +388,7 @@ def create_training_labels(
             category_id = None
             for category_text, cat_id in label_mapping.items():
                 if category_text.lower() in text_label:
-                    category_id = cat_id
+                    category_id = category_text
                     break
 
             if category_id is not None:

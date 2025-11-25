@@ -200,7 +200,7 @@ pip install omni-replicator-core boto3 pillow
 pip install -r requirements.txt
 ```
 
-**Note:** The `omni.replicator` package is included in the Omniverse container. If running outside the container, you'll need to install Omniverse Code or Isaac Sim.
+**Note:** The `omni.replicator` package is included in the Omniverse container. If running outside the container, you'll need to install Omniverse Code or Isaac Sim. Use `docker run -it --gpus all -v $(pwd):/workspace  {image}` to get started
 
 ## Step 3: Create Synthetic Data Generation Script
 
