@@ -121,12 +121,24 @@ def ensure_sample_data(project_root=None):
         if not script_path.exists():
             raise FileNotFoundError(f"Sample data generator not found: {script_path}")
         
+        # Validate script path is within project root to prevent path traversal
         try:
+            script_path_resolved = script_path.resolve()
+            project_root_resolved = project_root.resolve()
+            if not str(script_path_resolved).startswith(str(project_root_resolved)):
+                raise ValueError("Script path is outside project root")
+        except (ValueError, OSError) as e:
+            raise ValueError(f"Invalid script path: {e}")
+        
+        try:
+            # Safe: Path validated above to be within project root
+            # nosec B603 - script path is validated and controlled
             result = subprocess.run(
-                [sys.executable, str(script_path)],
+                [sys.executable, str(script_path_resolved)],
                 capture_output=True,
                 text=True,
-                cwd=str(project_root)
+                cwd=str(project_root_resolved),
+                check=False
             )
             
             if result.returncode == 0:
@@ -206,16 +218,29 @@ def install_dependencies(project_root):
         print(f"⚠️  Warning: requirements.txt not found at {requirements_file}")
         return
 
-    print(f"\n📦 Installing dependencies from {requirements_file}...")
+    # Validate requirements file path is within project root to prevent path traversal
     try:
-        # Upgrade pip first
+        requirements_file_resolved = requirements_file.resolve()
+        project_root_resolved = project_root.resolve()
+        if not str(requirements_file_resolved).startswith(str(project_root_resolved)):
+            raise ValueError("Requirements file is outside project root")
+    except (ValueError, OSError) as e:
+        raise ValueError(f"Invalid requirements file path: {e}")
+
+    print(f"\n📦 Installing dependencies from {requirements_file_resolved}...")
+    try:
+        # Upgrade pip first - using only static strings and sys.executable
+        # nosec B603 - using only static strings with sys.executable
         subprocess.run(
             [sys.executable, '-m', 'pip', 'install', '--upgrade', 'pip'],
-            capture_output=True, text=True, check=True
+            capture_output=True,
+            text=True,
+            check=True
         )
-        # Install requirements
+        # Install requirements - path validated above to be within project root
+        # nosec B603 - requirements file path validated above
         subprocess.run(
-            [sys.executable, '-m', 'pip', 'install', '-r', str(requirements_file)],
+            [sys.executable, '-m', 'pip', 'install', '-r', str(requirements_file_resolved)],
             capture_output=True,
             text=True,
             check=True

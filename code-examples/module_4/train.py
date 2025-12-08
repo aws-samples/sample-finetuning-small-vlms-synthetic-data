@@ -23,7 +23,7 @@ import pytorch_lightning as pl
 from pytorch_lightning.callbacks import ModelCheckpoint, EarlyStopping
 from transformers import (
     AutoModelForImageClassification,
-    AutoFeatureExtractor,
+    AutoImageProcessor,
     AutoConfig,
 )
 
@@ -44,7 +44,7 @@ class VLMDataset(Dataset):
         self,
         image_dir: str,
         annotation_file: str,
-        feature_extractor,
+        image_processor,
     ):
         """
         Initialize dataset.
@@ -52,14 +52,14 @@ class VLMDataset(Dataset):
         Args:
             image_dir: Directory containing images
             annotation_file: Path to COCO-format JSON annotation file
-            feature_extractor: Hugging Face feature extractor
+            image_processor: Hugging Face image processor
         """
         self.image_dir = Path(image_dir)
-        self.feature_extractor = feature_extractor
+        self.image_processor = image_processor
 
         # Load annotations
         logger.info("Loading annotations from %s", annotation_file)
-        with open(annotation_file, "r") as f:
+        with open(annotation_file, "r", encoding="utf-8") as f:
             self.coco_data = json.load(f)
 
         # Create mappings
@@ -99,7 +99,7 @@ class VLMDataset(Dataset):
         category_id = annotation.get("category_id", 0)
 
         # Preprocess image
-        inputs = self.feature_extractor(image, return_tensors="pt")
+        inputs = self.image_processor(image, return_tensors="pt")
 
         return {
             "pixel_values": inputs["pixel_values"].squeeze(0),
@@ -130,7 +130,7 @@ class VLModel(pl.LightningModule):
             config=config,
             ignore_mismatched_sizes=True,
         )
-        self.feature_extractor = AutoFeatureExtractor.from_pretrained(model_name)
+        self.image_processor = AutoImageProcessor.from_pretrained(model_name)
 
     def forward(self, pixel_values):
         return self.model(pixel_values=pixel_values)
@@ -285,12 +285,12 @@ def main():
     train_dataset = VLMDataset(
         train_img_dir,
         train_ann_file,
-        model.feature_extractor,
+        model.image_processor,
     )
     val_dataset = VLMDataset(
         val_img_dir,
         val_ann_file,
-        model.feature_extractor,
+        model.image_processor,
     )
 
     # Create data loaders
@@ -355,7 +355,7 @@ def main():
     )
     os.makedirs(model_dir, exist_ok=True)
     model.model.save_pretrained(model_dir)
-    model.feature_extractor.save_pretrained(model_dir)
+    model.image_processor.save_pretrained(model_dir)
 
     logger.info("✓ Training completed! Model saved to %s", model_dir)
     logger.info("Best val_loss: %.4f", checkpoint_callback.best_model_score)

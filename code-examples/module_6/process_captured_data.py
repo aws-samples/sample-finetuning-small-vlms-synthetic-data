@@ -156,7 +156,7 @@ def create_coco_annotations(data: List[dict], output_file: Path):
             }
         )
 
-    with open(output_file, "w") as f:
+    with open(output_file, "w", encoding="utf-8") as f:
         json.dump(annotations, f, indent=2)
 
     logger.info(f"Created annotations: {output_file}")

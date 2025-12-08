@@ -57,7 +57,7 @@ def validate_dataset(input_dir, output_dir):
         "validation_passed": len(missing) == 0,
     }
 
-    with open(Path(output_dir) / "validation_report.json", "w") as f:
+    with open(Path(output_dir) / "validation_report.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
     print("\n✓ Validation complete")
