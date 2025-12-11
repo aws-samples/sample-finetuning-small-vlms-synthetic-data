@@ -24,7 +24,8 @@ In this module, you'll learn how to deploy your trained VLM to a production envi
 ### Qwen3-VL Deployment
 - **Use Case**: Vision-language tasks (image captioning, VQA, scene understanding)
 - **Inference Script**: `code-examples/module_5/inference_qwen.py`
-- **Model Type**: `Qwen2_5_VLForConditionalGeneration` or `Qwen3-VL-4B-Instruct`
+- **Model Type**: Auto-detects `Qwen3VLForConditionalGeneration`, `Qwen3VLMoeForConditionalGeneration`, `Qwen2_5_VLForConditionalGeneration`, or `Qwen2VLForConditionalGeneration`
+- **Default**: `Qwen/Qwen3-VL-4B-Instruct` (matches training script default)
 - **Instance Types**: `ml.g5.xlarge` minimum (24GB GPU required)
 - **Output**: Generated text responses based on image + text prompts
 
@@ -357,7 +358,101 @@ print(f"  P95 latency: {results['p95_latency']:.3f}s")
 print(f"  Average accuracy: {results['avg_accuracy']:.2%}")
 ```
 
-## Step 6: Monitor Endpoint
+## Step 6: Test Model Locally Before Deployment
+
+**Important:** Always test your trained model locally before deploying to SageMaker. This saves time and money!
+
+### Quick Local Test Script
+
+Use the provided test script to verify your trained model works correctly:
+
+```bash
+# Test single image
+python code-examples/module_5/test_qwen_local.py \
+    --model_dir outputs/qwen2_5_vl_3b_lora \
+    --image_path data/qwen_export/images/000001.jpg \
+    --prompt "Describe the driving scene and identify any hazards."
+```
+
+```bash
+# Test batch of images
+python code-examples/module_5/test_qwen_local.py \
+    --model_dir outputs/qwen2_5_vl_3b_lora \
+    --image_dir data/qwen_export/images \
+    --prompt "Describe the driving scene and identify any hazards."
+```
+
+### Manual Testing (Python)
+
+You can also test manually using the inference functions:
+
+```python
+from pathlib import Path
+from PIL import Image
+import sys
+
+# Add module 5 to path
+sys.path.insert(0, "code-examples/module_5")
+from inference_qwen import model_fn, predict_fn
+
+# Load your trained model
+model_dir = "outputs/qwen2_5_vl_3b_lora"  # Your training output_dir
+model, processor = model_fn(model_dir)  # Returns 2-tuple, matches VIT pattern
+# Model type is stored in model._model_type if needed
+
+# Load test image
+image_path = "data/qwen_export/images/000001.jpg"
+image = Image.open(image_path)
+
+# Run inference
+prompt = "Describe the driving scene and identify any hazards."
+response = predict_fn(
+    input_object={"image": image, "prompt": prompt},
+    model=(model, processor),
+    prompt=prompt
+)
+
+print(f"Model Response: {response}")
+```
+
+### Verify Model Artifacts
+
+Before deploying, ensure your model directory contains:
+
+```bash
+# Check model directory structure
+ls -la outputs/qwen2_5_vl_3b_lora/
+
+# Should include:
+# - adapter_model.safetensors (LoRA weights)
+# - adapter_config.json (LoRA configuration)
+# - tokenizer.json, tokenizer_config.json (tokenizer files)
+# - processor files (if separate from tokenizer)
+```
+
+If files are missing, the model won't load properly in SageMaker.
+
+### Common Local Testing Issues
+
+**Issue:** Model fails to load
+- **Solution:** 
+  - Check that `output_dir` from training contains all necessary files
+  - Verify base model can be downloaded from HuggingFace (check internet/HF token)
+  - Ensure LoRA adapter files are present
+
+**Issue:** CUDA out of memory
+- **Solution:** 
+  - Test on CPU: modify `model_fn` to use `device_map="cpu"`
+  - Or use smaller test images
+  - Close other GPU processes
+
+**Issue:** Wrong responses or low quality
+- **Solution:** 
+  - Verify training completed successfully (check training logs)
+  - Test with validation set images that model saw during training
+  - Check that prompt format matches training data format
+
+## Step 7: Monitor Endpoint
 
 ```python
 import json
