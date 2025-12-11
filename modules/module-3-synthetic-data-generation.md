@@ -59,6 +59,12 @@ huggingface-cli login
 
 ### Download Dataset
 
+If you want to skip the generation, download just the sample
+```bash
+python code-examples/module_3/download_sample.py \
+
+```
+
 Download a small subset (10 clips) for testing:
 
 ```bash
@@ -100,6 +106,8 @@ This will:
 3. Launch the FiftyOne app for visualization
 
 **Export to COCO format for training:**
+
+VIT
 ```bash
 python code-examples/module_3/cosmos_dreams_to_fiftyone.py \
     --input-dir data/cosmos_dreams/raw \
@@ -107,6 +115,10 @@ python code-examples/module_3/cosmos_dreams_to_fiftyone.py \
     --output-dir data/cosmos_dreams/coco_format
 ```
 
+QWEN3-VL
+python3 /home/dangural/development/datasets/cosmos-dream/export_to_qwen_jsonl.py \
+    --dataset-name "Cosmos-Synthetic-Base" \
+    --output-dir data/cosmos_dreams/qwen_export
 ## Step 3: Generate Synthetic Data (Optional)
 
 Cosmos-Transfer 2.5 can generate realistic synthetic variations from depth, segmentation, edge, HDMap, or LiDAR inputs. This requires additional setup including a GPU instance.
@@ -340,10 +352,18 @@ data/cosmos_dreams/coco_format/
 Train your model with the Cosmos-Drive-Dreams data:
 
 ```bash
-python code-examples/module_4/train.py \
-    --data_dir data/cosmos_dreams/coco_format \
-    --epochs 10 \
-    --train_batch_size 8 \
+# First export to Qwen format
+python code-examples/module_3/export_to_qwen_json.py \
+    --dataset-name cosmos_synthetic \
+    --output-dir data/qwen_export
+
+# Then train
+python code-examples/module_4/train_qwen_vl.py \
+    --train_file data/qwen_export/train.json \
+    --eval_file data/qwen_export/val.json \
+    --image_root data/qwen_export \
+    --num_train_epochs 10 \
+    --per_device_train_batch_size 8 \
     --learning_rate 2e-5
 ```
 
@@ -359,7 +379,7 @@ dataset = fo.load_dataset("cosmos_dreams_sample")
 # View statistics
 print(f"Total samples: {len(dataset)}")
 print(f"Samples with captions: {len(dataset.exists('caption'))}")
-print(f"Samples with detections: {len(dataset.exists('detections'))}")
+
 
 # Visualize
 session = fo.launch_app(dataset)

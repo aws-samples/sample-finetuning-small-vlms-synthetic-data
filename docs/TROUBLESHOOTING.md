@@ -103,16 +103,15 @@ ls sample-data/images/test/
 
 **Solution:**
 ```bash
-# Reduce batch size
-python code-examples/module-4/train.py \
-    --data_dir sample-data \
-    --train_batch_size 2 \
-    --epochs 2
-
-# Or use CPU (slower)
-python code-examples/module-4/train.py \
-    --data_dir sample-data \
-    --epochs 2
+# Reduce batch size or increase gradient accumulation
+python code-examples/module_4/train_qwen_vl.py \
+    --train_file data/train.json \
+    --eval_file data/val.json \
+    --image_root data \
+    --per_device_train_batch_size 1 \
+    --gradient_accumulation_steps 16 \
+    --compute_dtype fp16 \
+    --attn_implementation eager
 ```
 
 ---
@@ -130,7 +129,9 @@ ls sample-data/annotations/train.json
 python scripts/generate_sample_images.py
 
 # Check paths in command
-python code-examples/module-4/train.py --data_dir sample-data
+python code-examples/module_4/train_qwen_vl.py \
+    --train_file data/train.json \
+    --image_root data
 ```
 
 ---
@@ -146,9 +147,11 @@ export HF_TOKEN=your_token_here
 # Or login
 huggingface-cli login
 
-# Try with a different model
-python code-examples/module-4/train.py \
-    --model_name microsoft/resnet-50
+# Try with a different Qwen model
+python code-examples/module_4/train_qwen_vl.py \
+    --model_name Qwen/Qwen2-VL-7B-Instruct \
+    --train_file data/train.json \
+    --image_root data
 ```
 
 ---

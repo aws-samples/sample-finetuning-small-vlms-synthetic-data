@@ -406,7 +406,16 @@ dataset.export(
 Use the converted dataset in Module 4:
 
 ```bash
-python code-examples/module_4/train.py \
+# First export to Qwen format
+python code-examples/module_3/export_to_qwen_jsonl.py \
+    --dataset-name your_dataset \
+    --output-dir data/qwen_export
+
+# Then train
+python code-examples/module_4/train_qwen_vl.py \
+    --train_file data/qwen_export/train.json \
+    --eval_file data/qwen_export/val.json \
+    --image_root data/qwen_export \
     --data_dir data/cosmos_dreams/coco_format \
     --epochs 10 \
     --train_batch_size 8 \

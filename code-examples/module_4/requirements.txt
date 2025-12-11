@@ -1,2 +1,13 @@
-transformers
+# Core dependencies
+transformers>=4.37.0
 pytorch-lightning
+numpy>=1.21.0  # NumPy 2.0+ should work with recent transformers/peft versions
+
+# Qwen2.5-VL dependencies
+peft>=0.7.0
+trl>=0.7.0
+bitsandbytes>=0.41.0
+qwen-vl-utils
+datasets>=2.14.0
+accelerate>=0.25.0
+torchvision>=0.18.0

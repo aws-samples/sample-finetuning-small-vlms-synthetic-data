@@ -276,11 +276,13 @@ def main():
     print("  1. Review dataset in FiftyOne app")
     print("  2. Curate and filter samples")
     print("  3. Export for Module 4 training")
-    print("  4. Run: python code-examples/module_4/train.py")
+    print("  4. Export to Qwen format: python code-examples/module_3/export_to_qwen_jsonl.py")
+    print("  5. Train: python code-examples/module_4/train_qwen_vl.py")
     
     return 0
 
 
 if __name__ == "__main__":
     exit(main())
+
 

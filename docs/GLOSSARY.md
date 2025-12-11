@@ -224,8 +224,8 @@ A subset of data used to evaluate model performance during training, separate fr
 **Vision Language Model (VLM)**  
 A type of AI model that can understand and reason about both images and text.
 
-**ViT (Vision Transformer)**  
-A model architecture that applies transformer networks (originally designed for text) to image classification.
+**Qwen VL (Qwen Vision Language Model)**  
+A family of vision-language models from Alibaba Cloud that can understand images and generate text responses. Supports multimodal conversations with images and text, fine-tuned with LoRA for efficient adaptation.
 
 **VQA (Visual Question Answering)**  
 A task where models answer questions about images, combining computer vision and natural language processing.

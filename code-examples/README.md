@@ -147,20 +147,35 @@ python code-examples/module_3/cosmos_dreams_generate.py \
 
 ### Module 4: Model Training
 
-**File:** `module_4/train.py` (273 lines, production-ready)
+**File:** `module_4/train_qwen_vl.py` (584 lines, production-ready)
 
-**Purpose:** Train Vision Language Models locally or on SageMaker
+**Purpose:** Fine-tune Qwen Vision Language Models (Qwen2.5-VL, Qwen3-VL) with LoRA
 
 **Usage:**
 
 **Local training:**
 ```bash
-python code-examples/module_4/train.py \
-    --data_dir sample-data \
-    --epochs 10 \
-    --train_batch_size 8 \
-    --learning_rate 2e-5 \
-    --model_name google/vit-base-patch16-224
+python code-examples/module_4/train_qwen_vl.py \
+    --train_file data/train.json \
+    --eval_file data/val.json \
+    --image_root data \
+    --output_dir outputs/qwen_vl_lora \
+    --num_train_epochs 1 \
+    --compute_dtype fp16 \
+    --attn_implementation eager
+```
+
+**Dataset format:**
+```json
+[
+  {
+    "image": "images/000001.jpg",
+    "conversations": [
+      {"from": "human", "value": "<image>\nDescribe the scene."},
+      {"from": "gpt", "value": "A car is driving through an intersection."}
+    ]
+  }
+]
 ```
 
 **SageMaker training:**
