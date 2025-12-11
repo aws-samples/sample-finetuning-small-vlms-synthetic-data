@@ -1,12 +1,12 @@
 # Fine-Tuning Small Vision Language Models with Synthetic Data
 
 ## Overview
-This workshop teaches you how to fine-tune and deploy Small Vision Language Models (VLMs) using AWS, NVIDIA Omniverse & Voxel51 services. You'll learn how to generate synthetic training data, auto-label datasets, fine-tune models, and deploy them for Physical AI use cases.
+This workshop teaches you how to fine-tune and deploy Small Vision Language Models (VLMs) using AWS, NVIDIA Cosmos-Drive-Dreams & Voxel51 services. You'll learn how to download and generate synthetic AV training data, auto-label datasets, fine-tune models, and deploy them for Physical AI use cases.
 
 
 ## Learning Objectives
 After completing this workshop, you will be able to:
-- Generate synthetic training data using NVIDIA Omniverse *(Modules only)*
+- Download and generate synthetic AV training data using NVIDIA Cosmos-Drive-Dreams *(Modules only)*
 - Auto-label datasets using foundation models and Voxel51 FiftyOne
 - Fine-tune VLMs using Amazon SageMaker
 - Deploy models to production using SageMaker endpoints
@@ -24,7 +24,7 @@ Run self-contained Jupyter notebooks for practical implementation:
 **📚 Informational Modules**
 Read detailed explanations and theory without running code:
 - **[Module 1: Environment Setup](modules/module-1-environment-setup.md)** through **[Module 6: Monitoring](modules/module-6-monitoring-optimization.md)**
-- Includes synthetic data generation with NVIDIA Omniverse (not covered in notebooks)
+- Includes synthetic data generation with NVIDIA Cosmos-Drive-Dreams (not covered in notebooks)
 
 ### Prerequisites (For Hands-On Notebooks)
 
@@ -40,7 +40,7 @@ Before running the notebooks, complete these setup steps:
 
 ## Architecture Overview
 The workshop follows a complete ML pipeline:
-1. **Data Generation** → NVIDIA Omniverse creates synthetic datasets
+1. **Data Generation** → NVIDIA Cosmos-Drive-Dreams provides real-world AV data and synthetic generation
 2. **Data Labeling** → Foundation models auto-label via FiftyOne
 3. **Model Training** → SageMaker trains VLMs on prepared data
 4. **Deployment** → SageMaker endpoints serve the model
@@ -54,12 +54,12 @@ For detailed explanations and step-by-step learning, explore these modules:
 |--------|-------|----------|
 | [Module 1](modules/module-1-environment-setup.md) | Environment Setup | 30 min |
 | [Module 2](modules/module-2-dataset-preparation.md) | Dataset Preparation & Auto-labeling | 60 min |
-| [Module 3](modules/module-3-synthetic-data-generation.md) | **Synthetic Data with NVIDIA Omniverse** | 45 min |
+| [Module 3](modules/module-3-synthetic-data-generation.md) | **Synthetic Data with Cosmos-Drive-Dreams** | 45 min |
 | [Module 4](modules/module-4-model-training.md) | Model Training | 60 min |
 | [Module 5](modules/module-5-model-deployment.md) | Model Deployment | 45 min |
 | [Module 6](modules/module-6-monitoring-optimization.md) | Monitoring & Optimization | 30 min |
 
-> 💡 **Note:** Module 3 (Synthetic Data Generation with NVIDIA Omniverse) is only covered in the modules, not in the notebooks. The notebooks use pre-generated sample data.
+> 💡 **Note:** Module 3 (Synthetic Data Generation with Cosmos-Drive-Dreams) is only covered in the modules, not in the notebooks. The notebooks use pre-generated sample data.
 
 **Code Examples:** All code is available in [`code-examples/`](code-examples/) directory, organized by module.
 

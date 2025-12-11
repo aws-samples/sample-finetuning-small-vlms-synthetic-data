@@ -156,8 +156,8 @@ Amazon's multimodal foundation model capable of understanding both images and te
 
 ## O
 
-**Omniverse**  
-NVIDIA's platform for 3D simulation and collaboration, used in this workshop for generating synthetic training data.
+**Cosmos-Drive-Dreams**  
+NVIDIA's autonomous vehicle dataset and synthetic data generation toolkit, used in this workshop for downloading real-world AV data and generating synthetic training data.
 
 **Optimizer**  
 An algorithm that updates model weights during training. Common examples: Adam, SGD, AdamW.
@@ -179,8 +179,8 @@ A high-level wrapper for PyTorch that reduces boilerplate code and adds useful f
 
 ## R
 
-**Replicator**  
-NVIDIA Omniverse component for generating synthetic data with automatic labeling.
+**Cosmos-Transfer1**  
+NVIDIA's world-to-world transfer model for generating realistic synthetic video from multimodal conditional inputs (HDMap, LiDAR, etc.). Used in Cosmos-Drive-Dreams for synthetic data generation.
 
 ---
 

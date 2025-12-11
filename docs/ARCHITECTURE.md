@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This document provides a detailed overview of the architecture for fine-tuning Small Vision Language Models using AWS services, NVIDIA Omniverse, and Voxel51 FiftyOne.
+This document provides a detailed overview of the architecture for fine-tuning Small Vision Language Models using AWS services, NVIDIA Cosmos-Drive-Dreams, and Voxel51 FiftyOne.
 
 ## System Architecture
 
@@ -28,9 +28,10 @@ This document provides a detailed overview of the architecture for fine-tuning S
                     │                           │
             ┌───────▼────────┐         ┌───────▼────────┐
             │    NVIDIA      │         │   Voxel51      │
-            │  Omniverse     │         │   FiftyOne     │
-            │  (Synthetic    │         │  (Dataset      │
-            │   Data Gen)    │         │   Curation)    │
+            │ Cosmos-Drive-  │         │   FiftyOne     │
+            │    Dreams      │         │  (Dataset      │
+            │  (Synthetic    │         │   Curation)    │
+            │   Data Gen)    │         │                │
             └────────────────┘         └────────────────┘
 ```
 
@@ -38,13 +39,14 @@ This document provides a detailed overview of the architecture for fine-tuning S
 
 ### 1. Data Generation Layer
 
-#### NVIDIA Omniverse
-- **Purpose**: Generate photorealistic synthetic training data
+#### NVIDIA Cosmos-Drive-Dreams
+- **Purpose**: Download real-world AV data and generate photorealistic synthetic training data
 - **Components**:
-  - Replicator SDK for data generation
-  - USD scene composition
-  - Randomization engine
-- **Output**: Labeled synthetic images with ground truth
+  - Cosmos-Drive-Dreams dataset (HuggingFace)
+  - Cosmos-Transfer1 models for synthetic generation
+  - Multimodal conditioning (HDMap, LiDAR, segmentation)
+  - Video diffusion models
+- **Output**: Real-world AV data and labeled synthetic images/videos with ground truth
 
 #### Real-World Data
 - **Sources**: Customer datasets, public datasets
@@ -136,7 +138,7 @@ This document provides a detailed overview of the architecture for fine-tuning S
 ```
 Real Data → S3 → FiftyOne → Auto-Label → S3
                                 ↓
-Synthetic Data → Omniverse → S3 → Merge → Training Dataset
+Synthetic Data → Cosmos-Drive-Dreams → S3 → Merge → Training Dataset
                                             ↓
                                     SageMaker Training
                                             ↓
@@ -259,6 +261,7 @@ Input Image → SageMaker Endpoint → Prediction
 ## References
 
 - [AWS SageMaker Documentation](https://docs.aws.amazon.com/sagemaker/)
-- [NVIDIA Omniverse Replicator](https://docs.omniverse.nvidia.com/extensions/latest/ext_replicator.html)
+- [NVIDIA Cosmos-Drive-Dreams](https://github.com/nv-tlabs/Cosmos-Drive-Dreams)
+- [Cosmos-Transfer1](https://github.com/nvidia-cosmos/cosmos-transfer1)
 - [Voxel51 FiftyOne](https://docs.voxel51.com/)
 - [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/)

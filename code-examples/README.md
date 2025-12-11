@@ -93,29 +93,55 @@ python code-examples/module_2/auto_label_dataset.py \
 
 ---
 
-### Module 3: Synthetic Data Generation
+### Module 3: Cosmos Drive Dreams Synthetic Data
 
-**File:** `module_3/generate_synthetic_data.py`
+**Files:**
+- `module_3/cosmos_dreams_download.py` - Download dataset from HuggingFace
+- `module_3/cosmos_dreams_generate.py` - Generate synthetic data with Cosmos-Transfer1
+- `module_3/cosmos_dreams_to_fiftyone.py` - Convert to FiftyOne format
 
-**Purpose:** Generate synthetic training data using NVIDIA Omniverse
+**Purpose:** Download and work with NVIDIA Cosmos-Drive-Dreams AV dataset
 
 **Usage:**
-```python
-from code_examples.module_3.generate_synthetic_data import generate_dataset
 
-generate_dataset(
-    asset_path="s3://your-bucket/assets/model.usd",
-    output_dir="s3://your-bucket/synthetic_data",
-    num_frames=1000
-)
+**Download dataset:**
+```bash
+python code-examples/module_3/cosmos_dreams_download.py \
+    --num-clips 10 \
+    --output-dir data/cosmos_dreams/raw \
+    --include-lidar
 ```
 
-**Requirements:**
-- NVIDIA Omniverse installed
-- GPU instance (g4dn.xlarge or better)
-- Docker with GPU support
+**Convert to FiftyOne:**
+```bash
+python code-examples/module_3/cosmos_dreams_to_fiftyone.py \
+    --input-dir data/cosmos_dreams/raw \
+    --dataset-name cosmos_dreams_sample \
+    --launch-app
+```
 
-**Note:** This requires significant setup. See Module 3 documentation for details.
+**Generate synthetic data (requires Cosmos-Transfer1 setup):**
+```bash
+python code-examples/module_3/cosmos_dreams_generate.py \
+    --hdmap-dir data/cosmos_dreams/raw/3d_lanelines \
+    --lidar-dir data/cosmos_dreams/raw/lidar_raw \
+    --output-dir data/cosmos_dreams/synthetic \
+    --num-frames 100
+```
+
+**Features:**
+- Download real-world AV data from HuggingFace
+- Multimodal data (RGB, HDMap, LiDAR)
+- Convert to FiftyOne for visualization
+- Generate synthetic variations with Cosmos-Transfer1
+- Zero simulator setup required for download
+
+**Requirements:**
+- HuggingFace account with dataset access
+- `huggingface_hub` and `fiftyone` packages
+- (Optional) Cosmos-Transfer1 for synthetic generation
+
+**Note:** See `module_3/README.md` for detailed documentation and references.
 
 ---
 
