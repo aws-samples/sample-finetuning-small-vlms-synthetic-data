@@ -42,6 +42,6 @@ optuna>=3.2.0
 # ============================================
 # Notes
 # ============================================
-# Synthetic data generation in Module 3 relies on NVIDIA Omniverse
-# (omni.replicator). Install via the Omniverse launcher/Docker image;
-# it is not distributed on PyPI, so it is intentionally left out here.
+# Synthetic data generation in Module 3 uses NVIDIA Cosmos-Drive-Dreams.
+# Download dataset from HuggingFace (requires account and access request).
+# Optional: Cosmos-Transfer1 for synthetic generation (see module_3/README.md).

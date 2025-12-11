@@ -25,7 +25,9 @@ In this module, you'll learn how to fine-tune a Vision Language Model using Amaz
 ```python
 import json
 import boto3
+import fiftyone as fo
 
+dataset = fo.load_dataset("dgural/nvidia-physical-ai-keyframes-sample")
 # Create SageMaker manifest
 manifest = []
 for sample in dataset:
@@ -95,8 +97,9 @@ test.export(
 
 ## Step 3: Select Model Architecture
 
-Create `train.py` script:
+Two `train.py` scripts to choose from:
 
+VIT
 ```python
 import torch
 from transformers import AutoModelForImageClassification, AutoFeatureExtractor
@@ -120,6 +123,170 @@ class VLModel(pl.LightningModule):
     
     def configure_optimizers(self):
         return torch.optim.AdamW(self.parameters(), lr=2e-5)
+```
+
+Qwen3-VL
+```python
+    #1) 4-bit quantization config (QLoRA-style)
+    # Use fp16 for T4/V100, bf16 for A100/H100+
+    compute_dtype = torch.float16 if args.compute_dtype == "fp16" else torch.bfloat16
+    bnb_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_compute_dtype=compute_dtype,
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_quant_type="nf4",
+    )
+
+    # 2) Processor + model (with model type detection)
+    # Official code loads processor separately from model
+    processor = AutoProcessor.from_pretrained(args.model_name)
+
+    # Detect model type and load appropriate class (matching official code)
+    model_name_lower = args.model_name.lower()
+    if "qwen3" in model_name_lower and "a" in Path(args.model_name.rstrip("/")).name.lower():
+        from transformers import Qwen3VLMoeForConditionalGeneration
+        model = Qwen3VLMoeForConditionalGeneration.from_pretrained(
+            args.model_name,
+            quantization_config=bnb_config,
+            device_map="auto",
+            attn_implementation=args.attn_implementation,
+            dtype=compute_dtype,
+        )
+    elif "qwen3" in model_name_lower:
+        from transformers import Qwen3VLForConditionalGeneration
+        model = Qwen3VLForConditionalGeneration.from_pretrained(
+            args.model_name,
+            quantization_config=bnb_config,
+            device_map="auto",
+            attn_implementation=args.attn_implementation,
+            dtype=compute_dtype,
+        )
+    elif "qwen2.5" in model_name_lower:
+        model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+            args.model_name,
+            quantization_config=bnb_config,
+            device_map="auto",
+            attn_implementation=args.attn_implementation,
+            dtype=compute_dtype,
+        )
+    else:
+        from transformers import Qwen2VLForConditionalGeneration
+        model = Qwen2VLForConditionalGeneration.from_pretrained(
+            args.model_name,
+            quantization_config=bnb_config,
+            device_map="auto",
+            attn_implementation=args.attn_implementation,
+            dtype=compute_dtype,
+        )
+    
+    # Official code sets use_cache = False before training
+    model.config.use_cache = False
+
+    # 3) LoRA configuration (matching official Qwen implementation)
+    # Official code uses only attention layers: ["q_proj", "k_proj", "v_proj", "o_proj"]
+    lora_config = LoraConfig(
+        r=64,
+        lora_alpha=128,
+        lora_dropout=0.05,
+        target_modules=[
+            "q_proj",
+            "k_proj",
+            "v_proj",
+            "o_proj",
+        ],
+        bias="none",
+        task_type="CAUSAL_LM",
+    )
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
+    
+    # Verify LoRA parameters are trainable (should be automatic with get_peft_model)
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"Trainable parameters: {trainable_params:,}")
+    
+    # Enable gradient checkpointing AFTER LoRA is applied (saves VRAM)
+    # Note: We also enable it via TrainingArguments, but enabling here ensures it's set up correctly
+    if hasattr(model, "gradient_checkpointing_enable"):
+        model.gradient_checkpointing_enable()
+    
+    # Enable input requires_grad for gradient checkpointing with LoRA
+    # This is required for gradient checkpointing to work with PEFT models
+    # (matches official Qwen code pattern)
+    if hasattr(model, "enable_input_require_grads"):
+        model.enable_input_require_grads()
+    else:
+        # Fallback: register forward hook to enable input requires_grad
+        def make_inputs_require_grad(module, input, output):
+            output.requires_grad_(True)
+        model.get_input_embeddings().register_forward_hook(make_inputs_require_grad)
+
+    # Official code loads tokenizer separately (not from processor)
+    # This is important because Trainer uses processing_class=tokenizer
+    tokenizer = transformers.AutoTokenizer.from_pretrained(
+        args.model_name,
+        model_max_length=4096,  # Default, can be made configurable
+        padding_side="right",
+        use_fast=False,  # Official uses use_fast=False
+    )
+    
+    # Set pad_token if not present (aligns with Qwen scripts)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    # 4) Load datasets
+    # load_dataset("json") handles both JSON array files and JSONL files automatically
+    train_raw = load_dataset("json", data_files=args.train_file, split="train")
+    train_ds = QwenVLDataset(train_raw, args.image_root)
+    
+    eval_ds = None
+    if args.eval_file:
+        eval_raw = load_dataset("json", data_files=args.eval_file, split="train")
+        eval_ds = QwenVLDataset(eval_raw, args.image_root)
+
+    # 5) TrainingArguments – use only broadly-supported args
+    training_args = TrainingArguments(
+        output_dir=args.output_dir,
+        per_device_train_batch_size=args.per_device_train_batch_size,
+        per_device_eval_batch_size=args.per_device_eval_batch_size,
+        gradient_accumulation_steps=args.gradient_accumulation_steps,
+        num_train_epochs=args.num_train_epochs,
+        learning_rate=args.learning_rate,
+        logging_steps=args.logging_steps,
+        save_steps=args.save_steps,
+        eval_strategy="steps" if args.eval_file else "no",
+        eval_steps=args.save_steps if args.eval_file else None,
+        bf16=(args.compute_dtype == "bf16"),  # Use bf16 only if compute_dtype is bf16 (for A100/H100+)
+        fp16=(args.compute_dtype == "fp16"),  # Use fp16 for T4/V100
+        remove_unused_columns=False,
+        report_to=["none"],
+        seed=args.seed,
+    )
+
+    # Pass tokenizer to collator to ensure consistency with Trainer's processing_class
+    data_collator = QwenVLDataCollator(processor=processor, tokenizer=tokenizer)
+
+    # 6) HF Trainer (matching official: use processing_class with separate tokenizer)
+    # Official code: Trainer(model=model, processing_class=tokenizer, args=training_args, **data_module)
+    # Note: Official uses a separate tokenizer, not processor.tokenizer
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_ds,
+        eval_dataset=eval_ds if args.eval_file else None,
+        data_collator=data_collator,
+        processing_class=tokenizer,  # Official uses separate tokenizer, not processor.tokenizer
+    )
+
+    trainer.train()
+
+    # 7) Save LoRA adapter + processor
+    # Official code sets use_cache = True before saving
+    model.config.use_cache = True
+    
+    # Official code uses safe_save_model_for_hf_trainer for better compatibility
+    # For simplicity, we use standard save, but you can add the safe_save if needed
+    trainer.model.save_pretrained(args.output_dir)
+    processor.save_pretrained(args.output_dir)
 ```
 
 ## Step 4: Configure Training Job (Notebook Shortcut)

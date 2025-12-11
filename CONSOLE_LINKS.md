@@ -129,11 +129,9 @@
 ## 🎯 External Services
 
 ### NVIDIA NGC
-- 🔗 [NGC Home](https://ngc.nvidia.com/) ⭐ **Create account**
-- 🔗 [NGC API Key](https://ngc.nvidia.com/setup/api-key) ⭐ **Generate API key**
+- 🔗 [NGC Home](https://ngc.nvidia.com/) ⭐ **Create account** (Optional - for Cosmos-Transfer1 models)
+- 🔗 [NGC API Key](https://ngc.nvidia.com/setup/api-key) ⭐ **Generate API key** (Optional)
 - 🔗 [NGC Catalog](https://catalog.ngc.nvidia.com/)
-- 🔗 [Omniverse Containers](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/omniverse/containers/replicator)
-- 🔗 [Isaac Sim Containers](https://catalog.ngc.nvidia.com/orgs/nvidia/containers/isaac-sim)
 
 ### Voxel51 FiftyOne
 - 🔗 [FiftyOne Documentation](https://docs.voxel51.com/) ⭐ **Learn FiftyOne**
@@ -149,11 +147,11 @@
 - 🔗 [Documentation](https://huggingface.co/docs)
 - 🔗 [Transformers Docs](https://huggingface.co/docs/transformers)
 
-### NVIDIA Omniverse
-- 🔗 [Omniverse Home](https://www.nvidia.com/en-us/omniverse/)
-- 🔗 [Omniverse Documentation](https://docs.omniverse.nvidia.com/)
-- 🔗 [Replicator Documentation](https://docs.omniverse.nvidia.com/extensions/latest/ext_replicator.html)
-- 🔗 [Isaac Sim Documentation](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html) ⭐ **Module 3**
+### NVIDIA Cosmos-Drive-Dreams
+- 🔗 [Cosmos-Drive-Dreams Dataset](https://huggingface.co/datasets/nvidia/PhysicalAI-Autonomous-Vehicle-Cosmos-Drive-Dreams) ⭐ **Module 3 - Request Access**
+- 🔗 [Cosmos-Drive-Dreams Toolkit](https://github.com/nv-tlabs/Cosmos-Drive-Dreams) ⭐ **Module 3**
+- 🔗 [Cosmos-Transfer1 Repository](https://github.com/nvidia-cosmos/cosmos-transfer1) ⭐ **Module 3 - Synthetic Generation**
+- 🔗 [Cosmos-Transfer1 Research](https://research.nvidia.com/labs/dir/cosmos-transfer1)
 
 ---
 

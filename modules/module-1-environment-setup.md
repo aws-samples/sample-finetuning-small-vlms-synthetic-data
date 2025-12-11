@@ -29,7 +29,7 @@ In this module, you will launch your AWS SageMaker Studio environment and run a 
 
 ## Step 2: Clone the Workshop Repository
 
-Once Studio has launched, you need to clone the workshop repository.
+Once Studio has launched, you need to clone the workshop repository. This can also be run locally by skipping the above and logging into aws
 
 1.  **Open a System Terminal**
     - In the Studio Launcher tab, click **System terminal**.
@@ -37,7 +37,7 @@ Once Studio has launched, you need to clone the workshop repository.
 2.  **Clone the Repository**
     - In the terminal, run the following command:
     ```bash
-    git clone https://github.com/derickgt/finetuning-small-vlms-synthetic-data.git
+    git clone https://github.com/derickgt/finetuning-small-vlms-synthetic-data.
     ```
     - This will create a new directory named `finetuning-small-vlms-with-synthetic-data` in your Studio file browser.
 

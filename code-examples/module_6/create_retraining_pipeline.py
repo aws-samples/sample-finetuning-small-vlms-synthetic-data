@@ -105,7 +105,7 @@ def create_retraining_pipeline(
             "epochs": 5,
             "batch_size": 16,
             "learning_rate": 2e-5,
-            "model_name": "google/vit-base-patch16-224",
+            "model_name": "Qwen/Qwen3-VL-4B-Instruct",
         },
         base_job_name="vlm-retraining",
     )

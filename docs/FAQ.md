@@ -46,8 +46,10 @@ Recommended regions: us-east-1, us-west-2, eu-west-1
 See Module 2 for dataset preparation guidance.
 
 ### Q: Which VLM architectures are supported?
-**A:** The workshop supports various architectures including:
-- Vision Transformers (ViT)
+**A:** The workshop supports Qwen Vision Language Models including:
+- Qwen2.5-VL-3B-Instruct
+- Qwen3-VL-4B-Instruct
+- Qwen2-VL-7B-Instruct
 - CLIP-based models
 - LLaVA
 - Amazon Nova models
