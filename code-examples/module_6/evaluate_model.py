@@ -41,7 +41,24 @@ def extract_model(model_path: str, extract_dir: str) -> str:
     logger.info(f"Extracting: {model_file}")
 
     with tarfile.open(model_file, "r:gz") as tar:
-        tar.extractall(path=extract_path)
+        # Validate members to prevent path traversal attacks
+        def is_safe_path(member: tarfile.TarInfo, target_dir: Path) -> bool:
+            """Check if tar member path is safe to extract."""
+            member_path = target_dir / member.name
+            try:
+                # Resolve to absolute path and check it's within target directory
+                return member_path.resolve().is_relative_to(target_dir.resolve())
+            except (ValueError, OSError):
+                return False
+
+        # Filter and extract only safe members
+        safe_members = [m for m in tar.getmembers() if is_safe_path(m, extract_path)]
+        if len(safe_members) != len(tar.getmembers()):
+            logger.warning(
+                f"Filtered out {len(tar.getmembers()) - len(safe_members)} unsafe members"
+            )
+
+        tar.extractall(path=extract_path, members=safe_members)
 
     logger.info(f"✅ Model extracted to: {extract_path}")
     return str(extract_path)
@@ -65,7 +82,7 @@ def load_test_data(test_dir: str):
     if not annotation_file.exists():
         raise FileNotFoundError(f"Annotations not found: {annotation_file}")
 
-    with open(annotation_file, "r") as f:
+    with open(annotation_file, "r", encoding="utf-8") as f:
         annotations = json.load(f)
 
     # Create image-to-label mapping
@@ -148,7 +165,7 @@ def save_evaluation_report(metrics: dict, output_dir: str):
         },
     }
 
-    with open(evaluation_file, "w") as f:
+    with open(evaluation_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
     logger.info(f"✅ Evaluation report saved: {evaluation_file}")

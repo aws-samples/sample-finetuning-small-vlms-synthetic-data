@@ -263,8 +263,8 @@ git --version
    - Click "Create access key"
 
 8. **Save Credentials** ⚠️ IMPORTANT
-   - **Access key ID:** `AKIAIOSFODNN7EXAMPLE`
-   - **Secret access key:** `wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`
+   - **Access key ID:** `xxx`
+   - **Secret access key:** `xxx`
    - Click "Download .csv file" to save
    - ⚠️ **You can only see the secret key once!**
    - Store securely (password manager recommended)

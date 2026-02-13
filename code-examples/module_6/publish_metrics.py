@@ -184,19 +184,21 @@ def simulate_metric_publishing(
     print(f"   Publishing every {interval_seconds}s")
     print("   Press Ctrl+C to stop\n")
 
-    import random
+    import random  # nosec B311 - used only for demo/simulation, not security
 
     start_time = time.time()
 
     try:
         while (time.time() - start_time) < duration_seconds:
-            # Simulate varying accuracy
+            # Simulate varying accuracy for demo purposes
+            # nosec B311 - random used only for simulation, not cryptographic purposes
             accuracy = 0.85 + random.uniform(-0.1, 0.1)
             accuracy = max(0.0, min(1.0, accuracy))
 
             # Publish metrics
             publish_model_accuracy(endpoint_name=endpoint_name, accuracy=accuracy)
 
+            # nosec B311 - random used only for demo simulation
             publish_inference_metrics(
                 endpoint_name=endpoint_name,
                 predictions=random.randint(80, 120),
@@ -204,13 +206,16 @@ def simulate_metric_publishing(
                 avg_latency_ms=random.uniform(50, 200),
             )
 
+            # nosec B311 - random used only for demo simulation
             publish_data_quality_metrics(
                 endpoint_name=endpoint_name,
                 data_drift_score=random.uniform(0.0, 0.3),
             )
 
             print()
-            time.sleep(interval_seconds)
+            time.sleep(
+                interval_seconds
+            )  # nosec - intentional delay for metric simulation
 
         print("✅ Simulation complete")
 
