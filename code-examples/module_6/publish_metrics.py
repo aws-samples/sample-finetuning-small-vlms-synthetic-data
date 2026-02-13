@@ -213,7 +213,9 @@ def simulate_metric_publishing(
             )
 
             print()
-            time.sleep(interval_seconds)  # nosec - intentional delay for metric simulation
+            time.sleep(
+                interval_seconds
+            )  # nosec - intentional delay for metric simulation
 
         print("✅ Simulation complete")
 

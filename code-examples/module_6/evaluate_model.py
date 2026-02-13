@@ -50,12 +50,14 @@ def extract_model(model_path: str, extract_dir: str) -> str:
                 return member_path.resolve().is_relative_to(target_dir.resolve())
             except (ValueError, OSError):
                 return False
-        
+
         # Filter and extract only safe members
         safe_members = [m for m in tar.getmembers() if is_safe_path(m, extract_path)]
         if len(safe_members) != len(tar.getmembers()):
-            logger.warning(f"Filtered out {len(tar.getmembers()) - len(safe_members)} unsafe members")
-        
+            logger.warning(
+                f"Filtered out {len(tar.getmembers()) - len(safe_members)} unsafe members"
+            )
+
         tar.extractall(path=extract_path, members=safe_members)
 
     logger.info(f"✅ Model extracted to: {extract_path}")
