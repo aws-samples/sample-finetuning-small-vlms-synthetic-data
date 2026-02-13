@@ -14,7 +14,7 @@ This guide covers:
 - Installing AWS CLI
 - Getting AWS credentials
 - Requesting Bedrock access
-- Creating NGC account
+- Creating HuggingFace account and requesting dataset access
 - Setting up billing alerts
 
 **If you've already done the above**, continue with this quick start guide.

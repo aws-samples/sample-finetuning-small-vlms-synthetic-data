@@ -38,9 +38,9 @@ aws ec2 describe-instances \
 # Stop specific instance
 aws ec2 terminate-instances --instance-ids i-xxxxxxxxxxxxx
 
-# Stop all instances with "omniverse" or "vlm" in name
+# Stop all instances with "cosmos" or "vlm" in name
 aws ec2 describe-instances \
-    --filters "Name=tag:Name,Values=*omniverse*,*vlm*" "Name=instance-state-name,Values=running" \
+    --filters "Name=tag:Name,Values=*cosmos*,*vlm*" "Name=instance-state-name,Values=running" \
     --query 'Reservations[*].Instances[*].InstanceId' \
     --output text | xargs -r aws ec2 terminate-instances --instance-ids
 ```
@@ -261,7 +261,7 @@ done
 # Stop EC2 instances
 echo "2. Stopping EC2 Instances..."
 instances=$(aws ec2 describe-instances \
-    --filters "Name=tag:Name,Values=*omniverse*,*vlm*" "Name=instance-state-name,Values=running" \
+    --filters "Name=tag:Name,Values=*cosmos*,*vlm*" "Name=instance-state-name,Values=running" \
     --query 'Reservations[*].Instances[*].InstanceId' \
     --output text)
 if [ -n "$instances" ]; then

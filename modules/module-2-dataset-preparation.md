@@ -32,6 +32,7 @@ from fiftyone.utils.huggingface import load_from_hub
 
 # Option 1: Load sample Nvidia dataset
 dataset = load_from_hub("dgural/nvidia-physical-ai-keyframes-sample")
+dataset.persistent=True
 
 
 # Option 2: Use your own data from S3 (for production)

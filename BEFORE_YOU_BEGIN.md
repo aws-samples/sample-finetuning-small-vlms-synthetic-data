@@ -23,7 +23,7 @@ You have two options for running the hands-on notebooks:
 - Training jobs
 - Model registry
 
-> 💡 **Note:** If you're using the **hands-on notebooks**, you can skip synthetic data generation setup. The notebooks use pre-generated sample data. Synthetic data generation with NVIDIA Omniverse is only covered in **Module 3** for those following the informational modules.
+> 💡 **Note:** If you're using the **hands-on notebooks**, you can skip synthetic data generation setup. The notebooks use pre-generated sample data. Synthetic data generation with NVIDIA Cosmos-Drive-Dreams is only covered in **Module 3** for those following the informational modules.
 
 ---
 
@@ -39,7 +39,7 @@ You have two options for running the hands-on notebooks:
 
 ### Optional (Module-Specific):
 - [ ] **Bedrock access** - Required for Quick PoC and auto-labeling (Module 2)
-- [ ] **NGC account** - Required only for synthetic data generation (Module 3 - not in notebooks)
+- [ ] **HuggingFace account** - Required for downloading Cosmos-Drive-Dreams dataset (Module 3 - not in notebooks)
 
 ---
 
@@ -360,51 +360,46 @@ aws sts get-caller-identity
 
 ---
 
-## Create NVIDIA NGC Account
+## Create HuggingFace Account and Request Dataset Access
 
-**Required for:** Module 3 (Synthetic Data Generation with Omniverse) - **Optional for notebooks**
+**Required for:** Module 3 (Synthetic Data Generation with Cosmos-Drive-Dreams) - **Optional for notebooks**
 
 ### Step-by-Step:
 
-1. **Go to NGC**
-   - 🔗 [https://ngc.nvidia.com/](https://ngc.nvidia.com/)
-   - Click "Sign In" (top right)
+1. **Go to HuggingFace**
+   - 🔗 [https://huggingface.co/](https://huggingface.co/)
+   - Click "Sign Up" (top right)
 
 2. **Create Account**
-   - Click "Create Account"
-   - Or use existing NVIDIA account
+   - Click "Sign Up"
    - Fill in:
      - Email
+     - Username
      - Password
-     - First/Last name
-     - Country
    - Accept terms
-   - Click "Create Account"
+   - Click "Sign Up"
 
 3. **Verify Email**
    - Check your email
    - Click verification link
-   - Log in to NGC
+   - Log in to HuggingFace
 
-4. **Generate API Key**
-   - Click your profile icon (top right)
-   - Select "Setup"
-   - 🔗 Direct link: [NGC API Key](https://ngc.nvidia.com/setup/api-key)
-   - Click "Generate API Key"
-   - **Confirm:** Click "Confirm" in popup
+4. **Request Dataset Access**
+   - 🔗 Go to: [Cosmos-Drive-Dreams Dataset](https://huggingface.co/datasets/nvidia/PhysicalAI-Autonomous-Vehicle-Cosmos-Drive-Dreams)
+   - Click "Request Access" button
+   - Wait for approval (usually within 24 hours)
+   - You'll receive an email when approved
 
-5. **Save API Key** ⚠️ IMPORTANT
-   - Copy the API key shown
-   - **Format:** `nvapi-xxx...`
-   - ⚠️ **You can only see it once!**
-   - Save in password manager or secure note
-   - You'll need this in Module 3
+5. **Authenticate (Optional)**
+   - Install: `pip install huggingface_hub`
+   - Run: `huggingface-cli login`
+   - Enter your HuggingFace token (found in Settings → Access Tokens)
 
-### What is NGC?
-- NVIDIA GPU Cloud
-- Container registry for GPU-optimized software
+### What is HuggingFace?
+- Platform for sharing ML models and datasets
 - Free to create account
-- Required to pull Omniverse containers
+- Required to download Cosmos-Drive-Dreams dataset
+- Also useful for accessing pre-trained models
 
 ---
 
@@ -554,7 +549,7 @@ aws bedrock list-foundation-models --region us-east-1 --query 'modelSummaries[?c
 - Install prerequisites: 5 minutes
 - IAM user and credentials: 10 minutes
 - Bedrock access request: 5 minutes
-- NGC account creation: 5 minutes
+- HuggingFace account creation: 5 minutes
 - Billing alerts: 5 minutes
 - **Total: 30-45 minutes**
 
