@@ -263,7 +263,7 @@ python code-examples/module_3/cosmos_dreams_generate.py \
    - Checkpoints will be automatically downloaded during inference (no manual download needed)
 
 3. **GPU Instance Setup** (if running on EC2):
-   - See [Module 3 documentation](../modules/module-3-synthetic-data-generation.md) for EC2 setup
+   - See [Module 3 documentation](../../modules/module-3-synthetic-data-generation.md) for EC2 setup
    - Recommended: `p5.4xlarge` (H100, $7.60/hr) or `g5.12xlarge` (A10G, $7.88/hr)
 
 4. **Prepare Input Data**:
