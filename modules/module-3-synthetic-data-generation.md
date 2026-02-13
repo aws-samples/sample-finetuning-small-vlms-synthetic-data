@@ -310,7 +310,7 @@ Cosmos-Transfer 2.5 uses:
 - **Control-based generation**: Preserves structural information while transforming appearance
 - **Automatic checkpoint management**: Downloads models on-demand from HuggingFace
 
-See [`code-examples/module_3/COSMOS_TRANSFER_WORKFLOW.md`](../code-examples/module_3/COSMOS_TRANSFER_WORKFLOW.md) for detailed workflow explanation.
+See [`code-examples/module_3/README.md`](../code-examples/module_3/README.md) for detailed workflow explanation.
 
 ## Step 4: Prepare for Training
 
@@ -429,8 +429,7 @@ fi
 ## Additional Resources
 
 - **Setup Guide**: [`code-examples/module_3/SETUP_GUIDE.md`](../code-examples/module_3/SETUP_GUIDE.md) - Complete installation instructions
-- **Workflow Guide**: [`code-examples/module_3/COSMOS_TRANSFER_WORKFLOW.md`](../code-examples/module_3/COSMOS_TRANSFER_WORKFLOW.md) - How the code works
-- **Detailed Documentation**: [`code-examples/module_3/README.md`](../code-examples/module_3/README.md)
+- **Detailed Documentation**: [`code-examples/module_3/README.md`](../code-examples/module_3/README.md) - Includes workflow explanation
 - **Cosmos-Drive-Dreams Toolkit**: [GitHub Repository](https://github.com/nv-tlabs/Cosmos-Drive-Dreams)
 - **Cosmos-Transfer 2.5**: [Official Documentation](https://docs.nvidia.com/cosmos/latest/transfer2.5/)
 - **Cosmos-Transfer 2.5 Repository**: [GitHub](https://github.com/nvidia-cosmos/cosmos-transfer2.5)

@@ -66,11 +66,13 @@ def verify_access(repo: str) -> bool:
         return False
 
 
-def get_clip_basenames(fs: HfFileSystem, repo: str, folders: list, limit: Optional[int] = None) -> set:
+def get_clip_basenames(
+    fs: HfFileSystem, repo: str, folders: list, limit: Optional[int] = None
+) -> set:
     """Get unique clip basenames from the dataset."""
     prefix = f"datasets/{repo}/"
     basenames = set()
-    
+
     # Look in common folders to find clip identifiers
     for folder in folders:
         try:
@@ -78,16 +80,16 @@ def get_clip_basenames(fs: HfFileSystem, repo: str, folders: list, limit: Option
             for file_path in files:
                 # Extract basename (clip identifier)
                 filename = Path(file_path).name
-                basename = filename.rsplit('.', 1)[0] if '.' in filename else filename
+                basename = filename.rsplit(".", 1)[0] if "." in filename else filename
                 # Remove common suffixes to get clip ID
-                basename = basename.split('_')[0] if '_' in basename else basename
+                basename = basename.split("_")[0] if "_" in basename else basename
                 basenames.add(basename)
-                
+
                 if limit and len(basenames) >= limit:
                     break
         except Exception as e:
             print(f"⚠️  Warning: Could not list {folder}: {e}")
-    
+
     return basenames
 
 
@@ -97,47 +99,47 @@ def download_clip_files(
     basenames: set,
     folders: list,
     output_dir: Path,
-    include_lidar: bool = False
+    include_lidar: bool = False,
 ) -> int:
     """Download files for specific clip basenames."""
     downloaded = 0
     prefix = f"datasets/{repo}/"
-    
+
     # Determine which folders to download
     folders_to_download = list(COMMON_FOLDERS)
     if include_lidar:
         folders_to_download.extend(EXTRA_FOLDERS.get("lidar", []))
-    
+
     # Find and download matching files
     fs = HfFileSystem()
     all_files = []
-    
+
     for folder in folders_to_download:
         try:
             files = fs.find(f"{prefix}{folder}", detail=False)
             for file_path in files:
                 filename = Path(file_path).name
-                basename = filename.rsplit('.', 1)[0] if '.' in filename else filename
-                clip_id = basename.split('_')[0] if '_' in basename else basename
-                
+                basename = filename.rsplit(".", 1)[0] if "." in filename else filename
+                clip_id = basename.split("_")[0] if "_" in basename else basename
+
                 if clip_id in basenames:
-                    rel_path = file_path[len(prefix):]
+                    rel_path = file_path[len(prefix) :]
                     all_files.append(rel_path)
         except Exception as e:
             print(f"⚠️  Warning: Could not process {folder}: {e}")
-    
+
     # Download files
     print(f"📥 Downloading {len(all_files)} files for {len(basenames)} clips...")
-    
+
     for rel_path in tqdm(all_files, desc="Downloading"):
         try:
             local_path = output_dir / rel_path
             local_path.parent.mkdir(parents=True, exist_ok=True)
-            
+
             # Skip if already exists
             if local_path.exists():
                 continue
-            
+
             api.hf_hub_download(
                 repo_id=repo,
                 filename=rel_path,
@@ -148,7 +150,7 @@ def download_clip_files(
             downloaded += 1
         except Exception as e:
             print(f"❌ Failed to download {rel_path}: {e}")
-    
+
     return downloaded
 
 
@@ -160,22 +162,22 @@ def validate_download(output_dir: Path) -> dict:
         "annotations": 0,
         "lidar": 0,
     }
-    
+
     # Count files in key directories
     if (output_dir / "captions").exists():
         stats["annotations"] = len(list((output_dir / "captions").glob("*")))
-    
+
     if (output_dir / "lidar_raw").exists():
         stats["lidar"] = len(list((output_dir / "lidar_raw").glob("*")))
-    
+
     # Estimate clips from unique basenames in captions
     if (output_dir / "captions").exists():
         basenames = set()
         for file in (output_dir / "captions").glob("*"):
-            basename = file.stem.split('_')[0]
+            basename = file.stem.split("_")[0]
             basenames.add(basename)
         stats["clips"] = len(basenames)
-    
+
     return stats
 
 
@@ -200,12 +202,12 @@ def main():
         action="store_true",
         help="Include LiDAR data (increases download size significantly)",
     )
-    
+
     args = parser.parse_args()
-    
+
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     print("=" * 60)
     print("Cosmos-Drive-Dreams Dataset Downloader")
     print("=" * 60)
@@ -214,39 +216,39 @@ def main():
     print(f"Number of clips: {args.num_clips}")
     print(f"Include LiDAR: {args.include_lidar}")
     print()
-    
+
     # Verify access
     if not verify_access(DATASET_REPO):
         print("\n❌ Cannot access dataset. Please request access on HuggingFace.")
         return 1
-    
+
     # Initialize API
     api = HfApi()
     fs = HfFileSystem()
-    
+
     # Get clip identifiers
     print("🔍 Discovering available clips...")
     all_folders = COMMON_FOLDERS.copy()
     if args.include_lidar:
         all_folders.extend(EXTRA_FOLDERS.get("lidar", []))
-    
+
     basenames = get_clip_basenames(fs, DATASET_REPO, all_folders, limit=args.num_clips)
-    
+
     if not basenames:
         print("❌ No clips found. Check your HuggingFace access.")
         return 1
-    
+
     print(f"✓ Found {len(basenames)} unique clips")
-    
+
     # Download files
     downloaded = download_clip_files(
         api, DATASET_REPO, basenames, all_folders, output_dir, args.include_lidar
     )
-    
+
     # Validate
     print("\n📊 Validating download...")
     stats = validate_download(output_dir)
-    
+
     print("\n" + "=" * 60)
     print("Download Summary")
     print("=" * 60)
@@ -261,11 +263,9 @@ def main():
     print("  1. Review the dataset structure")
     print("  2. Run: python code-examples/module_3/cosmos_dreams_to_fiftyone.py")
     print("  3. Use the converted dataset in Module 4 training")
-    
+
     return 0
 
 
 if __name__ == "__main__":
     exit(main())
-
-

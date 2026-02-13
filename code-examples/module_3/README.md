@@ -269,7 +269,7 @@ python code-examples/module_3/cosmos_dreams_generate.py \
 4. **Prepare Input Data**:
    - Input video: Original video from Cosmos-Drive-Dreams dataset
    - Control video: Depth/segmentation/edge maps (extracted or generated)
-   - See [COSMOS_TRANSFER_WORKFLOW.md](COSMOS_TRANSFER_WORKFLOW.md) for details
+   - See the "Generation Workflow" section above for details
 
 **Note**: Full generation requires Cosmos-Transfer 2.5 setup. Checkpoints are downloaded automatically during first inference. See [official documentation](https://docs.nvidia.com/cosmos/latest/transfer2.5/) for detailed usage.
 
@@ -295,7 +295,6 @@ Cosmos-Transfer 2.5 supports multiple control types:
 ### References
 
 - **Setup Guide**: [SETUP_GUIDE.md](SETUP_GUIDE.md) - Complete installation instructions
-- **Workflow Guide**: [COSMOS_TRANSFER_WORKFLOW.md](COSMOS_TRANSFER_WORKFLOW.md) - How the code works
 - **Official Documentation**: [Cosmos Transfer 2.5 Docs](https://docs.nvidia.com/cosmos/latest/transfer2.5/)
 - **Repository**: [nvidia-cosmos/cosmos-transfer2.5](https://github.com/nvidia-cosmos/cosmos-transfer2.5)
 - **Cosmos Cookbook**: [Sim2Real Example](https://nvidia-cosmos.github.io/cosmos-cookbook/recipes/inference/transfer2_5/inference-carla-sdg-augmentation/inference.html)

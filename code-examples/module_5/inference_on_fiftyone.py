@@ -40,7 +40,7 @@ def run_inference_on_dataset(
 ):
     """
     Run inference on all samples in a FiftyOne dataset.
-    
+
     Args:
         model_dir: Path to trained model directory
         dataset_name: Name of the FiftyOne dataset
@@ -57,7 +57,7 @@ def run_inference_on_dataset(
     print(f"Default prompt: {default_prompt}")
     print(f"Output field: {output_field}")
     print()
-    
+
     # Load dataset
     try:
         dataset = fo.load_dataset(dataset_name)
@@ -65,12 +65,12 @@ def run_inference_on_dataset(
     except Exception as e:
         cprint(f"❌ Error loading dataset '{dataset_name}': {e}", "red")
         return
-    
+
     # Load model
     cprint("Loading model...", "blue")
     try:
         model, processor = model_fn(model_dir)
-        model_type = getattr(model, '_model_type', 'Qwen-VL')
+        model_type = getattr(model, "_model_type", "Qwen-VL")
         cprint(f"✓ Model loaded successfully ({model_type})", "green")
         cprint(f"  Device: {next(model.parameters()).device}", "blue")
         cprint(f"  Dtype: {next(model.parameters()).dtype}", "blue")
@@ -78,61 +78,67 @@ def run_inference_on_dataset(
     except Exception as e:
         cprint(f"❌ Error loading model: {e}", "red")
         import traceback
+
         traceback.print_exc()
         return
-    
+
     # Check if output field exists, create it if needed
     schema = dataset.get_field_schema()
     if output_field not in schema:
         dataset.add_sample_field(output_field, fo.StringField)
         cprint(f"✓ Added field '{output_field}' to dataset", "green")
-    
+
     # Get samples to process
     samples_to_process = dataset.limit(limit) if limit else dataset
     total_samples = len(samples_to_process)
-    
+
     cprint(f"Processing {total_samples} samples...", "blue")
     print()
-    
+
     # Process samples
     success_count = 0
     error_count = 0
-    
+
     for sample in tqdm(samples_to_process, desc="Running inference"):
         try:
             # Get image filepath
             if not sample.filepath:
-                cprint(f"⚠ Warning: Sample {sample.id} has no filepath, skipping", "yellow")
+                cprint(
+                    f"⚠ Warning: Sample {sample.id} has no filepath, skipping", "yellow"
+                )
                 error_count += 1
                 continue
-            
+
             # Load image
             from PIL import Image
+
             try:
                 image = Image.open(sample.filepath)
             except Exception as e:
-                cprint(f"⚠ Warning: Could not load image {sample.filepath}: {e}", "yellow")
+                cprint(
+                    f"⚠ Warning: Could not load image {sample.filepath}: {e}", "yellow"
+                )
                 error_count += 1
                 continue
-            
+
             # Run inference
             # Use dict format to pass image and prompt
             response = predict_fn(
                 input_object={"image": image, "prompt": default_prompt},
-                model=(model, processor)
+                model=(model, processor),
             )
-            
+
             # Save prediction to dataset
             sample[output_field] = response
             sample.save()
-            
+
             success_count += 1
-            
+
         except Exception as e:
             cprint(f"❌ Error processing sample {sample.id}: {e}", "red")
             error_count += 1
             # Continue with next sample
-    
+
     # Summary
     print()
     cprint("=" * 70, "blue")
@@ -156,28 +162,30 @@ def export_predictions_to_json(
 ):
     """
     Export predictions from dataset to JSON file.
-    
+
     Args:
         dataset_name: Name of the FiftyOne dataset
         output_field: Field name containing predictions
         output_file: Output JSON file path
     """
     import json
-    
+
     dataset = fo.load_dataset(dataset_name)
-    
+
     predictions = []
     for sample in dataset:
         if output_field in sample and sample[output_field]:
-            predictions.append({
-                "sample_id": sample.id,
-                "filepath": sample.filepath,
-                "prediction": sample[output_field],
-            })
-    
-    with open(output_file, 'w') as f:
+            predictions.append(
+                {
+                    "sample_id": sample.id,
+                    "filepath": sample.filepath,
+                    "prediction": sample[output_field],
+                }
+            )
+
+    with open(output_file, "w") as f:
         json.dump(predictions, f, indent=2)
-    
+
     cprint(f"✓ Exported {len(predictions)} predictions to {output_file}", "green")
 
 
@@ -222,9 +230,9 @@ def main():
         default=None,
         help="Export predictions to JSON file (optional)",
     )
-    
+
     args = parser.parse_args()
-    
+
     # Run inference
     run_inference_on_dataset(
         model_dir=args.model_dir,
@@ -233,7 +241,7 @@ def main():
         output_field=args.output_field,
         limit=args.limit,
     )
-    
+
     # Export to JSON if requested
     if args.export_json:
         export_predictions_to_json(
@@ -245,4 +253,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

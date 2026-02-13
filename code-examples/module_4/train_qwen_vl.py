@@ -37,6 +37,7 @@ Usage example:
 """
 
 import os
+
 os.environ["TRANSFORMERS_NO_TF"] = "1"
 os.environ["TRANSFORMERS_NO_FLAX"] = "1"
 
@@ -63,13 +64,13 @@ from peft import LoraConfig, get_peft_model
 
 from qwen_vl_utils import process_vision_info
 
-
 IGNORE_INDEX = -100
 
 
 # ---------------------------------------------------------------------------
 # Argument parsing
 # ---------------------------------------------------------------------------
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Qwen VL LoRA fine-tuning (HF-only).")
@@ -170,27 +171,27 @@ def parse_args():
             import boto3
             import tempfile
             from urllib.parse import urlparse
-            
+
             parsed = urlparse(path_str)
             bucket = parsed.netloc
             key = parsed.path.lstrip("/")
-            
+
             if is_dir:
                 # For image directories, download all files to temp directory
                 s3 = boto3.client("s3")
                 local_dir = tempfile.mkdtemp(prefix="qwen_images_")
-                
+
                 paginator = s3.get_paginator("list_objects_v2")
                 for page in paginator.paginate(Bucket=bucket, Prefix=key):
                     if "Contents" in page:
                         for obj in page["Contents"]:
                             # Preserve directory structure
-                            relative_key = obj["Key"][len(key):].lstrip("/")
+                            relative_key = obj["Key"][len(key) :].lstrip("/")
                             if relative_key:  # Skip empty keys
                                 local_path = Path(local_dir) / relative_key
                                 local_path.parent.mkdir(parents=True, exist_ok=True)
                                 s3.download_file(bucket, obj["Key"], str(local_path))
-                
+
                 print(f"Downloaded {key} from S3 to {local_dir}")
                 return local_dir
             else:
@@ -209,11 +210,11 @@ def parse_args():
         pass
     else:
         args.train_file = str(Path(args.train_file).resolve())
-    
+
     if args.eval_file:
         if not args.eval_file.startswith("s3://"):
             args.eval_file = str(Path(args.eval_file).resolve())
-    
+
     # Image root needs to be local (for PIL image loading)
     args.image_root = handle_s3_path(args.image_root, is_dir=True)
     args.output_dir = str(Path(args.output_dir).resolve())
@@ -225,10 +226,11 @@ def parse_args():
 # Dataset wrapper: (image, instruction, answer) -> Qwen messages[]
 # ---------------------------------------------------------------------------
 
+
 class QwenVLDataset(Dataset):
     """
     Dataset for Qwen VL fine-tuning.
-    
+
     Expects Qwen conversation format:
     {
         "image": "images/001.jpg",  # relative path
@@ -237,7 +239,7 @@ class QwenVLDataset(Dataset):
             {"from": "gpt", "value": "The image shows..."}
         ]
     }
-    
+
     Converts to Qwen messages format for processing.
     """
 
@@ -255,26 +257,26 @@ class QwenVLDataset(Dataset):
         image_rel = ex.get("image")
         if not image_rel:
             raise ValueError(f"Missing 'image' field in sample {idx}")
-        
+
         conversations = ex.get("conversations", [])
         if not conversations:
             raise ValueError(f"Missing 'conversations' field in sample {idx}")
-        
+
         # Resolve image path (handle both relative and absolute)
         image_path = Path(image_rel)
         if not image_path.is_absolute():
             image_path = (self.image_root / image_rel).resolve()
         else:
             image_path = image_path.resolve()
-        
+
         # Convert conversations to Qwen messages format
         messages = []
         assistant_answer = None
-        
+
         for conv in conversations:
             role = conv.get("from", "").lower()
             value = conv.get("value", "")
-            
+
             if role == "human":
                 # Parse human message: "<image>\n{text}"
                 # Extract text after <image> tag
@@ -287,7 +289,7 @@ class QwenVLDataset(Dataset):
                         text_content = text_content[1:].strip()
                 else:
                     text_content = value.strip()
-                
+
                 # Build user message with image and text
                 user_content = [
                     {
@@ -295,35 +297,41 @@ class QwenVLDataset(Dataset):
                         "image": f"file://{image_path}",
                     }
                 ]
-                
+
                 # Add text content if present
                 if text_content:
-                    user_content.append({
-                        "type": "text",
-                        "text": text_content,
-                    })
-                
-                messages.append({
-                    "role": "user",
-                    "content": user_content,
-                })
-                
-            elif role == "gpt" or role == "assistant":
-                # Assistant message
-                messages.append({
-                    "role": "assistant",
-                    "content": [
+                    user_content.append(
                         {
                             "type": "text",
-                            "text": value,
+                            "text": text_content,
                         }
-                    ],
-                })
+                    )
+
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": user_content,
+                    }
+                )
+
+            elif role == "gpt" or role == "assistant":
+                # Assistant message
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": value,
+                            }
+                        ],
+                    }
+                )
                 assistant_answer = value  # Keep for label masking
-        
+
         if not messages:
             raise ValueError(f"No valid messages found in sample {idx}")
-        
+
         if assistant_answer is None:
             raise ValueError(f"No assistant message found in sample {idx}")
 
@@ -337,6 +345,7 @@ class QwenVLDataset(Dataset):
 # Data collator: chat template, vision processing, label masking
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class QwenVLDataCollator:
     """
@@ -346,13 +355,15 @@ class QwenVLDataCollator:
       - Extracts image/video inputs via process_vision_info()
       - Tokenizes with AutoProcessor
       - Builds labels such that loss is only computed on assistant answer tokens.
-    
+
     Note: Uses processor for vision processing and chat template,
     but tokenizer should match the one used in Trainer (processing_class).
     """
 
     processor: AutoProcessor
-    tokenizer: transformers.PreTrainedTokenizer = None  # Optional: use separate tokenizer if provided
+    tokenizer: transformers.PreTrainedTokenizer = (
+        None  # Optional: use separate tokenizer if provided
+    )
 
     def __call__(self, features: List[Dict[str, Any]]) -> Dict[str, torch.Tensor]:
         messages_batch = [f["messages"] for f in features]
@@ -372,12 +383,12 @@ class QwenVLDataCollator:
         image_inputs_batch = []
         video_inputs_batch = []
         has_any_videos = False
-        
+
         for messages in messages_batch:
             image_inputs, video_inputs = process_vision_info(messages)
             image_inputs_batch.append(image_inputs)
             video_inputs_batch.append(video_inputs)
-            
+
             # Check if this sample has videos (not None and not empty list)
             if video_inputs is not None:
                 if isinstance(video_inputs, (list, tuple)):
@@ -416,8 +427,10 @@ class QwenVLDataCollator:
         labels = torch.full_like(input_ids, IGNORE_INDEX)
 
         # Use separate tokenizer if provided, otherwise use processor.tokenizer
-        tokenizer_to_use = self.tokenizer if self.tokenizer is not None else self.processor.tokenizer
-        
+        tokenizer_to_use = (
+            self.tokenizer if self.tokenizer is not None else self.processor.tokenizer
+        )
+
         for i, answer in enumerate(answers):
             # Tokenize assistant answer alone (no special tokens)
             ans_ids = tokenizer_to_use(
@@ -440,7 +453,9 @@ class QwenVLDataCollator:
 
             if start != -1:
                 # Found match: supervise only that span
-                labels[i, start : start + ans_len] = torch.tensor(ans_ids, dtype=torch.long)
+                labels[i, start : start + ans_len] = torch.tensor(
+                    ans_ids, dtype=torch.long
+                )
             else:
                 # Fallback: supervise only the final non-padding segment
                 # (avoids training model to clone user prompt)
@@ -452,7 +467,9 @@ class QwenVLDataCollator:
                         first = valid_indices[0].item()
                         last = valid_indices[-1].item()
                         fallback_start = max(first, last - (last - first) // 4)
-                        labels[i, fallback_start : last + 1] = input_ids[i, fallback_start : last + 1]
+                        labels[i, fallback_start : last + 1] = input_ids[
+                            i, fallback_start : last + 1
+                        ]
 
         model_inputs["labels"] = labels
         return model_inputs
@@ -461,6 +478,7 @@ class QwenVLDataCollator:
 # ---------------------------------------------------------------------------
 # Main training entry point
 # ---------------------------------------------------------------------------
+
 
 def main():
     args = parse_args()
@@ -482,8 +500,12 @@ def main():
 
     # Detect model type and load appropriate class (matching official code)
     model_name_lower = args.model_name.lower()
-    if "qwen3" in model_name_lower and "a" in Path(args.model_name.rstrip("/")).name.lower():
+    if (
+        "qwen3" in model_name_lower
+        and "a" in Path(args.model_name.rstrip("/")).name.lower()
+    ):
         from transformers import Qwen3VLMoeForConditionalGeneration
+
         model = Qwen3VLMoeForConditionalGeneration.from_pretrained(
             args.model_name,
             quantization_config=bnb_config,
@@ -493,6 +515,7 @@ def main():
         )
     elif "qwen3" in model_name_lower:
         from transformers import Qwen3VLForConditionalGeneration
+
         model = Qwen3VLForConditionalGeneration.from_pretrained(
             args.model_name,
             quantization_config=bnb_config,
@@ -510,6 +533,7 @@ def main():
         )
     else:
         from transformers import Qwen2VLForConditionalGeneration
+
         model = Qwen2VLForConditionalGeneration.from_pretrained(
             args.model_name,
             quantization_config=bnb_config,
@@ -517,7 +541,7 @@ def main():
             attn_implementation=args.attn_implementation,
             dtype=compute_dtype,
         )
-    
+
     # Official code sets use_cache = False before training
     model.config.use_cache = False
 
@@ -538,16 +562,16 @@ def main():
     )
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
-    
+
     # Verify LoRA parameters are trainable (should be automatic with get_peft_model)
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print(f"Trainable parameters: {trainable_params:,}")
-    
+
     # Enable gradient checkpointing AFTER LoRA is applied (saves VRAM)
     # Note: We also enable it via TrainingArguments, but enabling here ensures it's set up correctly
     if hasattr(model, "gradient_checkpointing_enable"):
         model.gradient_checkpointing_enable()
-    
+
     # Enable input requires_grad for gradient checkpointing with LoRA
     # This is required for gradient checkpointing to work with PEFT models
     # (matches official Qwen code pattern)
@@ -557,6 +581,7 @@ def main():
         # Fallback: register forward hook to enable input requires_grad
         def make_inputs_require_grad(module, input, output):
             output.requires_grad_(True)
+
         model.get_input_embeddings().register_forward_hook(make_inputs_require_grad)
 
     # Official code loads tokenizer separately (not from processor)
@@ -567,7 +592,7 @@ def main():
         padding_side="right",
         use_fast=False,  # Official uses use_fast=False
     )
-    
+
     # Set pad_token if not present (aligns with Qwen scripts)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -576,7 +601,7 @@ def main():
     # load_dataset("json") handles both JSON array files and JSONL files automatically
     train_raw = load_dataset("json", data_files=args.train_file, split="train")
     train_ds = QwenVLDataset(train_raw, args.image_root)
-    
+
     eval_ds = None
     if args.eval_file:
         eval_raw = load_dataset("json", data_files=args.eval_file, split="train")
@@ -594,7 +619,9 @@ def main():
         save_steps=args.save_steps,
         eval_strategy="steps" if args.eval_file else "no",
         eval_steps=args.save_steps if args.eval_file else None,
-        bf16=(args.compute_dtype == "bf16"),  # Use bf16 only if compute_dtype is bf16 (for A100/H100+)
+        bf16=(
+            args.compute_dtype == "bf16"
+        ),  # Use bf16 only if compute_dtype is bf16 (for A100/H100+)
         fp16=(args.compute_dtype == "fp16"),  # Use fp16 for T4/V100
         remove_unused_columns=False,
         report_to=["none"],
@@ -621,7 +648,7 @@ def main():
     # 7) Save LoRA adapter + processor
     # Official code sets use_cache = True before saving
     model.config.use_cache = True
-    
+
     # Official code uses safe_save_model_for_hf_trainer for better compatibility
     # For simplicity, we use standard save, but you can add the safe_save if needed
     trainer.model.save_pretrained(args.output_dir)
