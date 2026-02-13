@@ -72,8 +72,8 @@ def check_cosmos_installation(cosmos_repo_path: Optional[Path] = None) -> bool:
 
 def create_params_file(
     output_dir: Path,
-    control_type: str = "depth",
     input_video: Path,
+    control_type: str = "depth",
     control_path: Optional[Path] = None,
     prompt_path: Optional[Path] = None,
     prompt: Optional[str] = None,
